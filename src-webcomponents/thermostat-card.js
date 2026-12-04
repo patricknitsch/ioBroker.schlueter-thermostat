@@ -1,6 +1,6 @@
 // Web component <iob-schlueter-thermostat-card>: one thermostat as a card in the
 // look of the Device Manager card (same icons and indicators), with the
-// controls of the details view. Bundled by tasks/build-webcomponents.mjs into
+// controls of the details view. Bundled by scripts/build-webcomponents.mjs into
 // admin/webcomponents/thermostat-card.js; its manifest is next to it.
 //
 // Writes go through the apply concept like every other UI: the values into
