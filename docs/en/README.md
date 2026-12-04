@@ -54,8 +54,8 @@ To set up local control see [Local control](#-local-control).
 
 ## 🖥️ Device Manager
 
-Admin → **Device Manager** → instance `schlueter-thermostat.X`. Each thermostat is a card; the three-dot menu opens
-the controls.
+Admin → **Device Manager** → instance `schlueter-thermostat.X`. Each thermostat is a small card with its indicators
+and one icon per function; the details show a compact info list.
 
 ### Card
 
@@ -72,9 +72,23 @@ the controls.
 
 Each indicator can be shown or hidden in the toolbar.
 
-<img src="../images/schedule.svg" width="20"> **Weekly schedule** (card action): own page with a tab per day and the six
-events (time, temperature, active). "OK" sends the changes to the thermostat at once and reports whether it took them.
-Only with local control (WD5).
+### Functions
+
+Every function is an icon of its own on the card and opens a small dialog with a coloured bar, or asks first. While the
+thermostat is offline and not connected locally, only a message appears.
+
+| Icon | Function |
+| --- | --- |
+| <img src="../images/manual.svg" width="20"> | **Manual**: hold a setpoint (5–35 °C) → *Apply* |
+| <img src="../images/comfort.svg" width="20"> | **Comfort**: setpoint (12–35 °C) and duration → *Start* |
+| <img src="../images/rocket.svg" width="20"> | **Boost**: full heating (35 °C) for a duration → *Start* |
+| <img src="../images/schedule.svg" width="20"> | **Schedule mode**: follow the weekly schedule, after a question |
+| <img src="../images/eco.svg" width="20"> | **Eco**: eco mode (20 °C), after a question |
+| <img src="../images/flight.svg" width="20"> | **Vacation**: active, begin and end (YYYY-MM-DD) → *Apply*; the temperature is the thermostat's |
+| <img src="../images/calendar.svg" width="20"> | **Weekly schedule**: page of its own with a tab per day and the six events (time, temperature, active). "OK" sends the changes to the thermostat at once and reports whether it took them. Only with local control (WD5) |
+| <img src="../images/edit.svg" width="20"> | **Rename** |
+
+As in every UI, the values go to `apply.<mode>.*`, then `apply.<mode>.apply` is pressed.
 
 ### Instance toolbar
 
@@ -86,10 +100,12 @@ Only with local control (WD5).
 | <img src="../images/home-error.svg" width="20"> Off | Gateway not running (e.g. port in use) |
 | <img src="../images/relay.svg" width="20"> / <img src="../images/relay-warning.svg" width="20"> / <img src="../images/relay-error.svg" width="20"> | Relay only: vendor gateway connected / unreachable / certificate not trusted |
 
-### Controls
+### Details
 
-One page with thermostat and serial number and one row per function: **manual**, **comfort** (with duration),
-**boost** (duration), **schedule / eco**, **vacation** (active, begin, end), **name**.
+Compact list as in the Shelly adapter, read when it opens; points without a value are left out. Bold: thermostat and
+serial number (copyable), name, online, connection, software, regulation mode, setpoint, room and floor temperature,
+heating, vacation, energy. Small below: comfort / boost until (in that mode), the manual / comfort / frost protection
+setpoints, vacation begin and end, estimated energy today and heating load (local control).
 
 ---
 

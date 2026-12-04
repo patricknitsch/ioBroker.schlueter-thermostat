@@ -54,8 +54,8 @@ Lokale Steuerung einrichten: siehe [Lokale Steuerung](#-lokale-steuerung).
 
 ## 🖥️ Device Manager
 
-Admin → **Device Manager** → Instanz `schlueter-thermostat.X`. Jedes Thermostat ist eine Karte; das
-Drei-Punkte-Menü öffnet die Steuerung.
+Admin → **Device Manager** → Instanz `schlueter-thermostat.X`. Jedes Thermostat ist eine kleine Karte mit seinen
+Indikatoren und je Funktion einem Symbol; die Details zeigen eine kompakte Info-Liste.
 
 ### Karte
 
@@ -72,9 +72,23 @@ Drei-Punkte-Menü öffnet die Steuerung.
 
 Jeder Indikator lässt sich in der Toolbar ein- und ausblenden.
 
-<img src="../images/schedule.svg" width="20"> **Wochenplan** (Aktion der Karte): eigene Seite mit einem Tab je Tag und den
-sechs Schaltpunkten (Zeit, Temperatur, aktiv). „OK“ schickt die Änderungen sofort ans Thermostat und meldet, ob es sie
-übernommen hat. Nur mit lokaler Steuerung (WD5).
+### Funktionen
+
+Jede Funktion ist ein eigenes Symbol auf der Karte und öffnet einen kleinen Dialog mit farbigem Balken oder fragt nach.
+Ist das Thermostat offline und nicht lokal verbunden, erscheint nur ein Hinweis.
+
+| Symbol | Funktion |
+| --- | --- |
+| <img src="../images/manual.svg" width="20"> | **Manuell**: Sollwert (5–35 °C) halten → *Anwenden* |
+| <img src="../images/comfort.svg" width="20"> | **Komfort**: Sollwert (12–35 °C) und Dauer → *Start* |
+| <img src="../images/rocket.svg" width="20"> | **Boost**: volle Heizleistung (35 °C) für eine Dauer → *Start* |
+| <img src="../images/schedule.svg" width="20"> | **Zeitplan-Modus**: nach Rückfrage dem Wochenplan folgen |
+| <img src="../images/eco.svg" width="20"> | **Eco**: nach Rückfrage Eco-Modus (20 °C) |
+| <img src="../images/flight.svg" width="20"> | **Urlaub**: aktiv, Beginn und Ende (JJJJ-MM-TT) → *Anwenden*; die Temperatur ist die des Thermostats |
+| <img src="../images/calendar.svg" width="20"> | **Wochenplan**: eigene Seite mit einem Tab je Tag und den sechs Schaltpunkten (Zeit, Temperatur, aktiv). „OK“ schickt die Änderungen sofort ans Thermostat und meldet, ob es sie übernommen hat. Nur mit lokaler Steuerung (WD5) |
+| <img src="../images/edit.svg" width="20"> | **Umbenennen** |
+
+Die Werte landen wie bei jeder Oberfläche in `apply.<Modus>.*`, danach wird `apply.<Modus>.apply` gedrückt.
 
 ### Toolbar der Instanz
 
@@ -86,10 +100,12 @@ sechs Schaltpunkten (Zeit, Temperatur, aktiv). „OK“ schickt die Änderungen 
 | <img src="../images/home-error.svg" width="20"> Aus | Gateway läuft nicht (z. B. Port belegt) |
 | <img src="../images/relay.svg" width="20"> / <img src="../images/relay-warning.svg" width="20"> / <img src="../images/relay-error.svg" width="20"> | Nur Relay: Hersteller-Gateway verbunden / nicht erreichbar / Zertifikat nicht vertraut |
 
-### Steuerung
+### Details
 
-Eine Seite mit Thermostat- und Seriennummer und je Funktion einer Zeile: **Manuell**, **Komfort** (mit Dauer),
-**Boost** (Dauer), **Zeitplan / Eco**, **Urlaub** (aktiv, Beginn, Ende), **Name**.
+Kompakte Liste wie beim Shelly-Adapter, beim Öffnen gelesen; Punkte ohne Wert entfallen. Fett: Thermostat- und
+Seriennummer (kopierbar), Name, Online, Verbindung, Software, Regelmodus, Sollwert, Raum- und Bodentemperatur, Heizt,
+Urlaub, Energie. Klein darunter: Komfort / Boost bis (im jeweiligen Modus), die Sollwerte Manuell / Komfort /
+Frostschutz, Urlaubsbeginn und -ende, geschätzte Energie heute und Heizlast (lokale Steuerung).
 
 ---
 
