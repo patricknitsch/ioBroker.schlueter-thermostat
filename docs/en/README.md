@@ -156,6 +156,22 @@ shows the change is not confirmed yet.
 
 ---
 
+## 🤖 Agent help (MCP)
+
+The adapter answers the message `help` (`common.supportedMessages.help`) with a description of its states and apply
+folders for AI agents (MCP). The command only reads.
+
+```javascript
+sendTo('schlueter-thermostat.0', 'help', {}, response => log(response.help));
+```
+
+| Answer | Content |
+| --- | --- |
+| `help` | text: finding a thermostat, read-only states, apply folders, current local mode, what to check before an apply |
+| `commands` | `[{ command: 'help', write: false }]` |
+
+---
+
 ## 🔁 Polling and fallback
 
 | Situation | Cloud poll |

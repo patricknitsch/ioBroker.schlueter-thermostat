@@ -156,6 +156,22 @@ OWD5 angenommen (Relay); ob die App die Änderung zeigt, ist noch nicht bestäti
 
 ---
 
+## 🤖 Agenten-Hilfe (MCP)
+
+Der Adapter beantwortet die Nachricht `help` (`common.supportedMessages.help`) mit einer Beschreibung seiner
+Datenpunkte und Apply-Ordner für KI-Agenten (MCP). Der Befehl liest nur.
+
+```javascript
+sendTo('schlueter-thermostat.0', 'help', {}, response => log(response.help));
+```
+
+| Antwort | Inhalt |
+| --- | --- |
+| `help` | Text: Thermostat finden, lesbare Datenpunkte, Apply-Ordner, aktueller Modus der lokalen Steuerung, was vor einem Apply zu prüfen ist |
+| `commands` | `[{ command: 'help', write: false }]` |
+
+---
+
 ## 🔁 Abfrage und Fallback
 
 | Situation | Cloud-Abfrage |

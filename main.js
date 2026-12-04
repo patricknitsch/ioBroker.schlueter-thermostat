@@ -47,6 +47,7 @@ const {
 } = require('./lib/writers');
 const { createApplyRouter } = require('./lib/apply-handlers');
 const { getThermostatOptions } = require('./lib/web-components');
+const { getAdapterHelp } = require('./lib/help');
 const { SchlueterDeviceManagement } = require('./lib/device-manager');
 const { sendNotification } = require('./lib/notificationManager');
 const { LocalManager } = require('./lib/local-manager');
@@ -279,6 +280,13 @@ class SchlueterThermostat extends utils.Adapter {
 
 	onMessage(obj) {
 		if (!obj) {
+			return;
+		}
+		if (obj.command === 'help') {
+			// description of the instance for agents (MCP, common.supportedMessages.help)
+			if (obj.callback) {
+				this.sendTo(obj.from, obj.command, getAdapterHelp(this.namespace, this.config), obj.callback);
+			}
 			return;
 		}
 		if (obj.command === 'checkLocalDns') {
