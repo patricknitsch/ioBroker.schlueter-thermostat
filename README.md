@@ -130,6 +130,7 @@ flowchart TB
 * (patricknitsch) Fix repository checker warning W5042: the web component build script moved to `scripts/` (refers to #133)
 * (patricknitsch) AI agents (MCP) can ask the adapter for help: it describes its states and how to control the thermostats
 * (patricknitsch) Updated test dependencies so that the automatic tests run again (refers to #130)
+* (@GermanBluefox) The used gateway port is reported to js-controller 8, which warns when a port is used twice
 
 ### 0.10.0 (2026-11-27)
 
