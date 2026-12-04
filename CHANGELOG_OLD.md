@@ -1,4 +1,8 @@
 # Older changes
+## 0.7.3 (2026-05-25)
+
+- (copilot) Fixes for Repo Checker
+
 ## 0.7.2 (2026-05-23)
 
 - (copilot) Add Icons for Notifications
