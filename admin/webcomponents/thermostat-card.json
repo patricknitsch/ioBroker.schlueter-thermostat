@@ -9,7 +9,7 @@
 	},
 	"icon": "thermostat-card.svg",
 	"module": "thermostat-card.js",
-	"size": { "width": 360, "height": 400 },
+	"size": { "width": 360, "height": 220 },
 	"settings": {
 		"type": "panel",
 		"items": {

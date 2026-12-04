@@ -14,6 +14,7 @@ Guidelines for working on **ioBroker.schlueter-thermostat**, an ioBroker adapter
 | `lib/time.js`, `lib/util.js` | Thermostat-local time strings, unit conversion, `safeId` |
 | `lib/device-manager.js` | Device Manager UI (`@iobroker/dm-utils`) |
 | `lib/active-setpoint.js` | Keeps `setpoint.active` (setpoint of the current regulation mode: comfort/manual/vacation/frost protection from their states, eco 20 °C and boost 35 °C fixed (confirmed on OWD5); in schedule mode the current event, `day1` = Monday – confirmed) up to date, debounced |
+| `lib/dm-actions.js` | Functions of the Device Manager cards: one icon per function with its dialog / confirmation, writes through the apply concept |
 | `lib/dm-indicators.js` | Live status indicators of the Device Manager cards and toolbar (SVG icons, read states directly) |
 | `lib/icons.js` | SVG icon paths and colours shared by the Device Manager indicators and the web component |
 | `lib/web-components.js` | Backend of the web component: thermostat list for its settings (`getThermostats`) |

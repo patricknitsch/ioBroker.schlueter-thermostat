@@ -31,6 +31,12 @@ describe('device manager indicators', () => {
 		assert.equal(text(4), 'Urlaub');
 		assert.equal(text(8), 'Boost');
 		assert.equal(text(9), 'Eco');
+		// every mode shows its own icon in green
+		const svg = v => Buffer.from(String(levels.find(l => l.value === v)?.icon).split(',')[1], 'base64').toString();
+		for (const v of [1, 2, 3, 4, 6, 8, 9]) {
+			assert.match(svg(v), /#4caf50/, String(v));
+		}
+		assert.notEqual(svg(1), svg(9));
 		assert.equal(levels[levels.length - 1].value, undefined);
 	});
 
