@@ -388,6 +388,10 @@ describe('web component: element', function () {
 		assert.match(text, /Energie \(Cloud\):\s*1,23 kWh/);
 		assert.equal(root.querySelector('.row b').textContent, 'Thermostat:');
 		assert.match(root.querySelector('.row.sub').textContent, /Komfort bis/);
+		// a point and its details stay together in one block of the columns
+		const mode = [...root.querySelectorAll('.block')].find(b => /Regelmodus/.test(b.textContent));
+		assert.equal(mode.querySelectorAll('.row').length, 2);
+		assert.equal(request.width, 560);
 		// no vacation days while the vacation is off, no rows without a value
 		assert.doesNotMatch(text, /Beginn/);
 		assert.doesNotMatch(text, /Boost bis/);

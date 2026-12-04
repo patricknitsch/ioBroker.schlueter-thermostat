@@ -243,6 +243,8 @@ button:disabled { cursor: default; opacity: .4; }
 /** Styles of the info dialog: its element is moved into the dialog of the host, outside the card */
 const INFO_STYLE = `
 :host { display: block; color: var(--iob-text); font-family: var(--iob-font-family); font-size: var(--iob-font-size); }
+.blocks { columns: 2 220px; column-gap: 24px; }
+.block { break-inside: avoid; }
 .row { padding: 2px 0; font-size: .9em; word-break: break-word; }
 .row b { font-weight: 600; }
 .row.sub { padding-left: 12px; font-size: .8em; opacity: .7; }
@@ -662,22 +664,29 @@ class ThermostatCard extends IobWebComponent {
 				sub: r.sub,
 			})),
 		].filter(r => r.value !== '');
-		const html = rows
-			.map(r =>
-				r.sub
-					? `<div class="row sub">${esc(this.text(r.label))}: ${esc(r.value)}</div>`
-					: `<div class="row"><b>${esc(this.text(r.label))}:</b> ${esc(r.value)}</div>`,
-			)
-			.join('');
+		// a point and its details stay together in one block; the blocks fill the width of the dialog
+		/** @type {string[]} */
+		const blocks = [];
+		for (const r of rows) {
+			const row = r.sub
+				? `<div class="row sub">${esc(this.text(r.label))}: ${esc(r.value)}</div>`
+				: `<div class="row"><b>${esc(this.text(r.label))}:</b> ${esc(r.value)}</div>`;
+			if (r.sub && blocks.length) {
+				blocks[blocks.length - 1] += row;
+			} else {
+				blocks.push(row);
+			}
+		}
+		const html = blocks.map(b => `<div class="block">${b}</div>`).join('');
 		const element = this.#themed();
 		element.attachShadow({ mode: 'open' }).innerHTML =
-			`<style>${INFO_STYLE}</style>${html || `<div class="empty">${esc(this.text(T.noInfo))}</div>`}`;
+			`<style>${INFO_STYLE}</style>${html ? `<div class="blocks">${html}</div>` : `<div class="empty">${esc(this.text(T.noInfo))}</div>`}`;
 		const name = String(
 			this.#val('thermostatName') ||
 				this.text(/** @type {any} */ (this.objects[base]?.common?.name)) ||
 				ids.thermostatId,
 		);
-		await this.openDialog({ title: name, element, width: 420 });
+		await this.openDialog({ title: name, element, width: 560 });
 	}
 
 	/** @returns {HTMLElement} element of a dialog that takes the theme along: it leaves the card */
