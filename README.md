@@ -124,6 +124,7 @@ flowchart TB
 	### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+* (patricknitsch) AI agents (MCP) can ask the adapter for help: it describes its states and how to control the thermostats
 * (patricknitsch) Updated test dependencies so that the automatic tests run again (refers to #130)
 
 ### 0.10.0 (2026-11-27)
