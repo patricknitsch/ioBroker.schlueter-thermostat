@@ -66,7 +66,7 @@ and one icon per function; the details show a compact info list.
 | <img src="../images/thermometer.svg" width="20"> | Room temperature |
 | <img src="../images/floor.svg" width="20"> | Floor temperature |
 | <img src="../images/target.svg" width="20"> | Setpoint of the active mode (eco 20 °C, boost 35 °C, vacation/frost protection 5 °C, schedule: current event) |
-| <img src="../images/mode.svg" width="20"> | Regulation mode |
+| <img src="../images/mode.svg" width="20"> | Regulation mode, with the icon of the active mode in green |
 | <img src="../images/flight.svg" width="20"> | Vacation planned or active |
 | <img src="../images/bolt.svg" width="20"> | Energy (cloud; estimated in local-only mode) |
 
@@ -75,7 +75,8 @@ Each indicator can be shown or hidden in the toolbar.
 ### Functions
 
 Every function is an icon of its own on the card and opens a small dialog with a coloured bar, or asks first. While the
-thermostat is offline and not connected locally, only a message appears.
+thermostat is offline and not connected locally, only a message appears. The icon of the active mode is green ("active"
+in the tooltip); after a mode change the card reloads as soon as the thermostat reports the new mode (at most 15 s).
 
 | Icon | Function |
 | --- | --- |
@@ -112,14 +113,13 @@ setpoints, vacation begin and end, estimated energy today and heating load (loca
 ## 🧩 Web component
 
 The adapter brings the web component **Thermostat** (`<iob-schlueter-thermostat-card>`, [ioBroker web-components](https://github.com/ioBroker/web-components)).
-Hosts such as vis-2, devices or admin offer it in their palette; it looks like the Device Manager card.
+Hosts such as vis-2, devices or admin offer it in their palette; it looks like the small Device Manager card.
 
 | Part | Content |
 |---|---|
-| Header | name (thermostat no.), group (group no.), serial number, online / offline (red when offline) |
-| Page **Overview** | connection, heating, mode, energy; room and floor temperature; − / + changes the setpoint in 0.5 °C steps (sent as **manual** mode 1.5 s after the last click); **mode list**: schedule, eco at once – comfort, manual, boost, vacation ask for their values in a dialog |
-| Page **Times** | mode, comfort / boost end, vacation dates, connection, energy |
-| Page **Schedule** | day Mon–Sun, six events (time, temperature, active); "Send schedule" sends the changes (local control, WD5; otherwise read-only) |
+| Header | name (thermostat no.), group (group no.), serial number; connection, heating, vacation as icons; red when offline; ⓘ opens the info list as in the Device Manager |
+| Values | room, floor, setpoint, mode, energy as small rows |
+| Functions | the same icons and dialogs as in the Device Manager (see [Functions](#functions)); the icon of the active mode is green. The **weekly schedule** shows a button per day and the six events; "Send" sends the changes (local control, WD5; otherwise read-only) |
 
 | Setting | Meaning |
 |---|---|

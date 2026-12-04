@@ -117,17 +117,37 @@ describe('web component: element', function () {
 	const tick = () => new Promise(resolve => setTimeout(resolve, 10));
 
 	/**
-	 * Pick a mode in the list of the overview
+	 * Dialogs of a host that fill in the fields of the dialog of a function and press its button
 	 *
-	 * @param {any} el element
-	 * @param {string} apply apply folder of the mode
+	 * @param {Record<string, unknown> | null} values field values to set; null: cancel
+	 * @param {any[]} [requests] receives the requests
 	 */
-	const choose = async (el, apply) => {
-		const select = el.shadowRoot.querySelector('select[data-mode]');
-		select.value = apply;
-		select.dispatchEvent(new /** @type {any} */ (globalThis).Event('change', { bubbles: true }));
-		await tick();
-	};
+	function answer(values, requests = []) {
+		return {
+			open: r =>
+				new Promise(resolve => {
+					requests.push(r);
+					r.element.addEventListener('iob-dialog-close', e => resolve(e.detail));
+					const root = r.element.shadowRoot;
+					if (values === null) {
+						root.querySelector('[data-close]').click();
+						return;
+					}
+					for (const [name, value] of Object.entries(values)) {
+						for (const input of root.querySelectorAll(`input[name="${name}"]`)) {
+							if (input.type === 'checkbox') {
+								input.checked = value === true;
+							} else {
+								input.value = String(value);
+							}
+						}
+					}
+					root.querySelector('form').dispatchEvent(
+						new globalThis.window.Event('submit', { cancelable: true }),
+					);
+				}),
+		};
+	}
 
 	/**
 	 * @param {any} socket mock socket
@@ -143,6 +163,19 @@ describe('web component: element', function () {
 		return el;
 	}
 
+	/**
+	 * Click an icon of the functions and wait for its dialog and writes
+	 *
+	 * @param {any} el element
+	 * @param {string} action data-action of the icon
+	 */
+	async function press(el, action) {
+		el.shadowRoot.querySelector(`[data-action="${action}"]`).click();
+		for (let i = 0; i < 5; i++) {
+			await tick();
+		}
+	}
+
 	const sample = {
 		online: true,
 		heating: true,
@@ -152,16 +185,20 @@ describe('web component: element', function () {
 		'temperature.floor': 24.6,
 		'setpoint.active': 23,
 		regulationMode: 9,
+		'setpoint.manual': 21,
+		'setpoint.comfort': 24,
 	};
 
-	it('shows name, temperatures and the active mode', async () => {
+	it('shows name, temperatures and the mode as small rows', async () => {
 		const el = await mount(mockSocket(sample));
 		const root = el.shadowRoot;
 		assert.equal(root.querySelector('.name').textContent, 'Bad (258188)');
-		assert.match(root.querySelector('.big').textContent, /21,4/);
-		assert.match(root.querySelector('.target .value').textContent, /23,0/);
-		assert.equal(root.querySelector('select[data-mode]').value, 'eco');
-		assert.match(root.querySelector('.indicators').textContent, /Relay/);
+		const text = [...root.querySelectorAll('.value')].map(v => v.textContent).join('|');
+		assert.match(text, /Raum21,4 °C/);
+		assert.match(text, /Boden24,6 °C/);
+		assert.match(text, /Sollwert23,0 °C/);
+		assert.match(text, /ModusEco/);
+		assert.match(root.querySelector('.status').innerHTML, /Relay/);
 		el.remove();
 	});
 
@@ -189,10 +226,39 @@ describe('web component: element', function () {
 		el.remove();
 	});
 
-	it('applies schedule and eco at once from the mode list', async () => {
+	it('puts every function under its own icon and shows the active mode in green', async () => {
+		const el = await mount(mockSocket(sample));
+		const actions = [...el.shadowRoot.querySelectorAll('.action')];
+		assert.deepEqual(
+			actions.map(a => a.dataset.action),
+			['manual', 'comfort', 'boost', 'schedule', 'eco', 'vacation', 'weekly', 'name'],
+		);
+		const active = actions.filter(a => a.classList.contains('active'));
+		assert.deepEqual(
+			active.map(a => a.dataset.action),
+			['eco'],
+		);
+		assert.equal(active[0].title, 'Eco (aktiv)');
+		assert.match(active[0].innerHTML, /%234caf50|#4caf50/);
+		assert.match(actions[0].innerHTML, /%232196f3|#2196f3/);
+		el.remove();
+	});
+
+	it('marks no function as active in a mode without its own function (frost protection)', async () => {
+		const el = await mount(mockSocket({ ...sample, regulationMode: 6 }));
+		assert.equal(el.shadowRoot.querySelectorAll('.action.active').length, 0);
+		assert.match(el.shadowRoot.querySelector('.values').textContent, /Frostschutz/);
+		el.remove();
+	});
+
+	it('switches to schedule or eco only after a confirmation', async () => {
 		const socket = mockSocket(sample);
 		const el = await mount(socket);
-		await choose(el, 'schedule');
+		el.dialogs = answer(null);
+		await press(el, 'schedule');
+		assert.deepEqual(socket.writes, []);
+		el.dialogs = answer({});
+		await press(el, 'schedule');
 		assert.deepEqual(socket.writes, [['apply.schedule.apply', true]]);
 		el.remove();
 	});
@@ -200,12 +266,61 @@ describe('web component: element', function () {
 	it('stores the values of a dialog before pressing apply', async () => {
 		const socket = mockSocket(sample);
 		const el = await mount(socket);
-		el.dialogs = { open: async () => ({ setpoint: 24.5, durationMinutes: 90 }) };
-		await choose(el, 'comfort');
+		const requests = [];
+		el.dialogs = answer({ setpoint: 25.3, durationMinutes: 90 }, requests);
+		await press(el, 'comfort');
+		assert.equal(requests[0].title.de, 'Komfort');
+		// the dialog starts with the current comfort setpoint
+		assert.equal(requests[0].element.shadowRoot.querySelector('input[name="setpoint"]').defaultValue, '24');
 		assert.deepEqual(socket.writes, [
-			['apply.comfort.setpoint', 24.5],
+			['apply.comfort.setpoint', 25.5],
 			['apply.comfort.durationMinutes', 90],
 			['apply.comfort.apply', true],
+		]);
+		el.remove();
+	});
+
+	it('holds a manual setpoint and starts a boost', async () => {
+		const socket = mockSocket(sample);
+		const el = await mount(socket);
+		el.dialogs = answer({ setpoint: 40 });
+		await press(el, 'manual');
+		el.dialogs = answer({ durationMinutes: 30 });
+		await press(el, 'boost');
+		assert.deepEqual(socket.writes, [
+			['apply.manual.setpoint', 35],
+			['apply.manual.apply', true],
+			['apply.boost.durationMinutes', 30],
+			['apply.boost.apply', true],
+		]);
+		el.remove();
+	});
+
+	it('sets a vacation with valid days only', async () => {
+		const socket = mockSocket(sample);
+		const el = await mount(socket);
+		el.dialogs = answer({ enabled: true, begin: '2026-12-20', end: 'x' });
+		await press(el, 'vacation');
+		assert.deepEqual(socket.writes, [
+			['apply.vacation.enabled', true],
+			['apply.vacation.begin', '2026-12-20'],
+			['apply.vacation.apply', true],
+		]);
+		el.remove();
+	});
+
+	it('renames the thermostat, not to an empty or the same name', async () => {
+		const socket = mockSocket(sample);
+		const el = await mount(socket);
+		el.dialogs = answer({ value: '  ' });
+		await press(el, 'name');
+		el.dialogs = answer({ value: 'Bad' });
+		await press(el, 'name');
+		el.dialogs = answer({ value: ' Bad oben ' });
+		await press(el, 'name');
+		assert.deepEqual(socket.writes, [
+			['apply.name.value', 'Bad oben'],
+			['apply.name.apply', true],
 		]);
 		el.remove();
 	});
@@ -213,20 +328,22 @@ describe('web component: element', function () {
 	it('sends nothing when the dialog is cancelled', async () => {
 		const socket = mockSocket(sample);
 		const el = await mount(socket);
-		el.dialogs = { open: async () => null };
-		await choose(el, 'boost');
+		el.dialogs = answer(null);
+		await press(el, 'comfort');
 		assert.deepEqual(socket.writes, []);
 		el.remove();
 	});
 
-	it('disables the controls of a thermostat that is offline in the cloud', async () => {
+	it('disables the functions of a thermostat that is offline in the cloud', async () => {
 		const socket = mockSocket({ ...sample, online: false, connection: 'cloud' });
 		const el = await mount(socket);
 		const root = el.shadowRoot;
-		assert.ok(root.querySelector('.header.offline'));
-		assert.ok(root.querySelector('select[data-mode]').disabled);
-		await choose(el, 'eco');
-		assert.deepEqual(socket.writes, []);
+		assert.ok(root.querySelector('.header').classList.contains('offline'));
+		for (const button of root.querySelectorAll('.action')) {
+			assert.ok(button.disabled);
+		}
+		// the info stays available
+		assert.ok(!root.querySelector('[data-info]').disabled);
 		el.remove();
 	});
 
@@ -235,114 +352,140 @@ describe('web component: element', function () {
 		const el = await mount(socket);
 		el.editMode = true;
 		await tick();
-		await choose(el, 'eco');
+		el.dialogs = answer({});
+		await press(el, 'schedule');
 		assert.deepEqual(socket.writes, []);
 		el.remove();
 	});
 
 	it('takes the first thermostat of the instance without a setting', async () => {
-		const el = await mount(mockSocket(sample), {});
-		await tick();
+		const el = await mount(mockSocket(sample), { instance: 'schlueter-thermostat.0' });
 		await tick();
 		assert.equal(el.shadowRoot.querySelector('.name').textContent, 'Bad (258188)');
 		el.remove();
 	});
 
-	it('shows a mode without a choice of its own (frost protection) without offering it', async () => {
-		const el = await mount(mockSocket({ ...sample, regulationMode: 6 }));
-		const select = el.shadowRoot.querySelector('select[data-mode]');
-		assert.equal(select.value, '');
-		assert.match(select.selectedOptions[0].textContent, /Frostschutz/);
-		el.remove();
-	});
-
-	it('shows end times and vacation on the times page', async () => {
-		const el = await mount(
-			mockSocket({
-				...sample,
-				regulationMode: 2,
-				'endTime.comfort': '2027-01-02T18:30:00',
-				'vacation.enabled': true,
-				'vacation.begin': '2027-02-01T00:00:00',
-				'vacation.end': '2027-02-08T00:00:00',
-			}),
-		);
-		el.shadowRoot.querySelector('[data-page="times"]').click();
+	it('shows the details in the info dialog: points bold, details dimmed', async () => {
+		const socket = mockSocket({
+			...sample,
+			regulationMode: 2,
+			'endTime.comfort': '2026-12-04T18:30:00',
+			'vacation.enabled': false,
+			'vacation.begin': '2026-12-20',
+			'energy.value0': 1.234,
+		});
+		const el = await mount(socket);
+		/** @type {any} */
+		let request;
+		el.dialogs = { open: async r => ((request = r), null) };
+		el.shadowRoot.querySelector('[data-info]').click();
 		await tick();
-		const text = el.shadowRoot.querySelector('.rows').textContent;
-		assert.match(text, /Komfort bis\s*2027-01-02 18:30/);
-		assert.match(text, /2027-02-01 – 2027-02-08/);
-		assert.ok(!el.shadowRoot.querySelector('select[data-mode]'));
+		await tick();
+		const root = request.element.shadowRoot;
+		const text = root.textContent;
+		assert.match(text, /Regelmodus:\s*Komfort/);
+		assert.match(text, /Komfort bis:\s*2026-12-04 18:30/);
+		assert.match(text, /Energie \(Cloud\):\s*1,23 kWh/);
+		assert.equal(root.querySelector('.row b').textContent, 'Thermostat:');
+		assert.match(root.querySelector('.row.sub').textContent, /Komfort bis/);
+		// no vacation days while the vacation is off, no rows without a value
+		assert.doesNotMatch(text, /Beginn/);
+		assert.doesNotMatch(text, /Boost bis/);
+		assert.deepEqual(socket.writes, []);
 		el.remove();
 	});
 
-	/** @returns {Record<string, unknown>} a week with the editable copy of local control */
-	const week = () => {
+	/** @returns {Record<string, unknown>} a WD5 week in the states, editable */
+	function week() {
 		/** @type {Record<string, unknown>} */
-		const values = { ...sample };
+		const values = {};
 		for (let d = 1; d <= 7; d++) {
 			for (let e = 0; e < 6; e++) {
-				const time = `${String(5 + e * 3).padStart(2, '0')}:00`;
-				values[`schedule.day${d}.event${e}.time`] = `${time}:00`;
-				values[`schedule.day${d}.event${e}.temperature`] = 20;
-				values[`schedule.day${d}.event${e}.active`] = e === 0;
-				values[`apply.scheduleProgram.day${d}.event${e}.time`] = time;
-				values[`apply.scheduleProgram.day${d}.event${e}.temperature`] = 20;
-				values[`apply.scheduleProgram.day${d}.event${e}.active`] = e === 0;
+				for (const prefix of ['schedule', 'apply.scheduleProgram']) {
+					values[`${prefix}.day${d}.event${e}.time`] = `0${e + 5}:00`;
+					values[`${prefix}.day${d}.event${e}.temperature`] = 21;
+					values[`${prefix}.day${d}.event${e}.active`] = e < 2;
+				}
 			}
 		}
 		return values;
-	};
+	}
 
-	it('subscribes the schedule only on its page and sends the edited events', async () => {
-		const socket = mockSocket(week());
-		/** @type {string[]} */
-		const subscribed = [];
-		const subscribe = socket.subscribeState;
-		socket.subscribeState = async (ids, cb) => {
-			subscribed.push(...ids);
-			return subscribe(ids, cb);
-		};
+	it('edits the weekly schedule day by day and sends the changed events locally', async () => {
+		const socket = mockSocket({ ...sample, ...week() });
 		const el = await mount(socket);
-		assert.ok(!subscribed.some(id => id.includes('.schedule.')));
-		el.shadowRoot.querySelector('[data-page="schedule"]').click();
-		await tick();
-		await tick();
-		assert.ok(subscribed.includes(`${BASE}.apply.scheduleProgram.day7.event5.active`));
-		const root = el.shadowRoot;
-		assert.ok(root.querySelector('[data-send]').disabled);
-		root.querySelector('[data-day="6"]').click();
-		await tick();
-		const temp = root.querySelector('input[data-k="6.0.temperature"]');
-		temp.value = '24';
-		temp.dispatchEvent(new /** @type {any} */ (globalThis).Event('input', { bubbles: true }));
-		const active = root.querySelector('input[data-k="6.1.active"]');
-		active.checked = true;
-		active.dispatchEvent(new /** @type {any} */ (globalThis).Event('change', { bubbles: true }));
-		assert.ok(!root.querySelector('[data-send]').disabled);
+		/** @type {any} */
+		let request;
+		el.dialogs = {
+			open: r =>
+				new Promise(resolve => {
+					request = r;
+					r.element.addEventListener('iob-dialog-close', e => resolve(e.detail));
+				}),
+		};
+		el.shadowRoot.querySelector('[data-action="weekly"]').click();
+		for (let i = 0; i < 5; i++) {
+			await tick();
+		}
+		const root = request.element.shadowRoot;
+		assert.equal(root.querySelectorAll('.day').length, 7);
+		// Wednesday, event 1
+		root.querySelector('[data-day="3"]').click();
+		const input = root.querySelector('input[data-k="3.1.temperature"]');
+		input.value = '23.5';
+		input.dispatchEvent(new globalThis.window.Event('input', { bubbles: true }));
+		assert.ok(root.querySelector('[data-day="3"]').classList.contains('dirty') === false);
+		root.querySelector('[data-day="1"]').click();
+		assert.ok(root.querySelector('[data-day="3"]').classList.contains('dirty'));
 		root.querySelector('[data-send]').click();
 		await tick();
+		await tick();
 		assert.deepEqual(socket.writes, [
-			['apply.scheduleProgram.day6.event0.temperature', 24],
-			['apply.scheduleProgram.day6.event1.active', true],
+			['apply.scheduleProgram.day3.event1.temperature', 23.5],
 			['apply.scheduleProgram.apply', true],
 		]);
 		el.remove();
 	});
 
-	it('shows the schedule read-only without local control', async () => {
-		const values = Object.fromEntries(
-			Object.entries(week()).filter(([k]) => !k.startsWith('apply.scheduleProgram')),
-		);
-		const el = await mount(mockSocket(values));
-		el.shadowRoot.querySelector('[data-page="schedule"]').click();
-		await tick();
-		await tick();
-		const root = el.shadowRoot;
-		assert.equal(root.querySelector('input[data-k="1.0.time"]').value, '05:00');
-		assert.ok(root.querySelector('input[data-k="1.0.time"]').disabled);
-		assert.ok(!root.querySelector('[data-send]'));
+	it('refuses an invalid time in the weekly schedule', async () => {
+		const socket = mockSocket({ ...sample, ...week() });
+		const el = await mount(socket);
+		/** @type {any} */
+		let request;
+		el.dialogs = { open: r => ((request = r), new Promise(() => {})) };
+		el.shadowRoot.querySelector('[data-action="weekly"]').click();
+		for (let i = 0; i < 5; i++) {
+			await tick();
+		}
+		const root = request.element.shadowRoot;
+		const input = root.querySelector('input[data-k="1.0.time"]');
+		input.type = 'text';
+		input.value = '25:00';
+		input.dispatchEvent(new globalThis.window.Event('input', { bubbles: true }));
+		root.querySelector('[data-send]').click();
+		assert.match(root.querySelector('.error').textContent, /Ungültige Uhrzeit/);
+		assert.deepEqual(socket.writes, []);
+		el.remove();
+	});
+
+	it('shows the weekly schedule read-only without local control', async () => {
+		const values = week();
+		for (const k of Object.keys(values)) {
+			if (k.startsWith('apply.')) {
+				delete values[k];
+			}
+		}
+		const socket = mockSocket({ ...sample, connection: 'cloud', ...values });
+		const el = await mount(socket);
+		/** @type {any} */
+		let request;
+		el.dialogs = { open: r => ((request = r), Promise.resolve(null)) };
+		await press(el, 'weekly');
+		const root = request.element.shadowRoot;
 		assert.match(root.querySelector('.hint').textContent, /lokaler Steuerung/);
+		assert.ok(root.querySelector('input[data-k="1.0.time"]').disabled);
+		assert.equal(root.querySelector('[data-send]'), null);
+		assert.deepEqual(socket.writes, []);
 		el.remove();
 	});
 });

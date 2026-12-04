@@ -125,6 +125,8 @@ flowchart TB
 -->
 ### **WORK IN PROGRESS**
 * (patricknitsch) Device Manager: small cards as in the Shelly adapter, every function under its own icon with a small dialog, compact info view
+* (patricknitsch) The active mode is shown in green, in the Device Manager and in the web component
+* (patricknitsch) Web component in the new design of the Device Manager card: small values, one icon per function with its own dialog, info list
 * (patricknitsch) AI agents (MCP) can ask the adapter for help: it describes its states and how to control the thermostats
 * (patricknitsch) Updated test dependencies so that the automatic tests run again (refers to #130)
 

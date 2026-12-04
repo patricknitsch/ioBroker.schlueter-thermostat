@@ -66,7 +66,7 @@ Indikatoren und je Funktion einem Symbol; die Details zeigen eine kompakte Info-
 | <img src="../images/thermometer.svg" width="20"> | Raumtemperatur |
 | <img src="../images/floor.svg" width="20"> | Bodentemperatur |
 | <img src="../images/target.svg" width="20"> | Sollwert des aktiven Modus (Eco 20 °C, Boost 35 °C, Urlaub/Frostschutz 5 °C, Zeitplan: aktueller Schaltpunkt) |
-| <img src="../images/mode.svg" width="20"> | Regelmodus |
+| <img src="../images/mode.svg" width="20"> | Regelmodus, mit dem Symbol des aktiven Modus in Grün |
 | <img src="../images/flight.svg" width="20"> | Urlaub geplant oder aktiv |
 | <img src="../images/bolt.svg" width="20"> | Energie (Cloud; im Modus „Nur lokal“ geschätzt) |
 
@@ -75,7 +75,8 @@ Jeder Indikator lässt sich in der Toolbar ein- und ausblenden.
 ### Funktionen
 
 Jede Funktion ist ein eigenes Symbol auf der Karte und öffnet einen kleinen Dialog mit farbigem Balken oder fragt nach.
-Ist das Thermostat offline und nicht lokal verbunden, erscheint nur ein Hinweis.
+Ist das Thermostat offline und nicht lokal verbunden, erscheint nur ein Hinweis. Das Symbol des aktiven Modus ist grün
+(„aktiv“ im Tooltip); nach einem Moduswechsel lädt die Karte neu, sobald das Thermostat den neuen Modus meldet (höchstens 15 s).
 
 | Symbol | Funktion |
 | --- | --- |
@@ -112,14 +113,13 @@ Frostschutz, Urlaubsbeginn und -ende, geschätzte Energie heute und Heizlast (lo
 ## 🧩 Web Component
 
 Der Adapter bringt die Web Component **Thermostat** (`<iob-schlueter-thermostat-card>`, [ioBroker web-components](https://github.com/ioBroker/web-components)) mit.
-Hosts wie vis-2, devices oder admin bieten sie in ihrer Palette an; sie sieht aus wie die Karte im Device Manager.
+Hosts wie vis-2, devices oder admin bieten sie in ihrer Palette an; sie sieht aus wie die kleine Karte im Device Manager.
 
 | Teil | Inhalt |
 |---|---|
-| Kopf | Name (Thermostat-Nr.), Gruppe (Gruppen-Nr.), Seriennummer, online / offline (rot, wenn offline) |
-| Seite **Übersicht** | Verbindung, Heizen, Modus, Energie; Raum- und Bodentemperatur; − / + ändert den Sollwert in 0,5-°C-Schritten (1,5 s nach dem letzten Klick als **manueller** Modus gesendet); **Modus-Liste**: Zeitplan, Eco sofort – Komfort, Manuell, Boost, Urlaub fragen ihre Werte in einem Dialog ab |
-| Seite **Zeiten** | Modus, Ende Komfort / Boost, Urlaubsdaten, Verbindung, Energie |
-| Seite **Zeitplan** | Tag Mo–So, sechs Schaltpunkte (Zeit, Temperatur, aktiv); „Zeitplan senden“ schickt die Änderungen (lokale Steuerung, WD5; sonst nur Anzeige) |
+| Kopf | Name (Thermostat-Nr.), Gruppe (Gruppen-Nr.), Seriennummer; Verbindung, Heizen, Urlaub als Symbole; rot, wenn offline; ⓘ öffnet die Info-Liste wie im Device Manager |
+| Werte | Raum, Boden, Sollwert, Modus, Energie als kleine Zeilen |
+| Funktionen | dieselben Symbole und Dialoge wie im Device Manager (siehe [Funktionen](#funktionen)); das Symbol des aktiven Modus ist grün. Der **Wochenplan** zeigt einen Knopf je Tag und die sechs Schaltpunkte; „Senden“ schickt die Änderungen (lokale Steuerung, WD5; sonst nur Anzeige) |
 
 | Einstellung | Bedeutung |
 |---|---|

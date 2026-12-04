@@ -75,7 +75,16 @@ describe('device manager details', () => {
 			const fake = /** @type {any} */ ({
 				...adapter,
 				getStateAsync: async id => (id in states ? { val: states[id] } : null),
-				setStateAsync: async (id, st) => writes.push([id, st.val, st.ack]),
+				setStateAsync: async (id, st) => {
+					writes.push([id, st.val, st.ack]);
+					// as the thermostat: the mode of an apply button is reported back
+					const m = id.match(/\.apply\.(\w+)\.apply$/);
+					const mode = m && { schedule: 1, comfort: 2, manual: 3, boost: 8, eco: 9 }[m[1]];
+					if (mode) {
+						states[`${p}.regulationMode`] = mode;
+					}
+				},
+				setTimeout: fn => setImmediate(fn),
 			});
 			return { dm: new SchlueterDeviceManagement(fake), writes };
 		};
@@ -97,7 +106,11 @@ describe('device manager details', () => {
 				},
 			};
 			const action = dm.functions.list().find(a => a.id === id);
-			assert.deepEqual(await action.handler('101254/258188', context), { refresh: 'none' });
+			const result = await action.handler('101254/258188', context);
+			// a mode change reloads the cards, for the colour of the active mode
+			const changed = shown.some(([kind]) => kind !== 'message') && (answers.confirm || answers.form);
+			const modes = ['manual', 'comfort', 'boost', 'followSchedule', 'eco'];
+			assert.deepEqual(result, { refresh: changed && modes.includes(id) ? 'devices' : 'none' }, id);
 			return shown;
 		};
 		const online = { [`${p}.online`]: true };
@@ -113,6 +126,19 @@ describe('device manager details', () => {
 				assert.match(a.icon, /^data:image\/svg\+xml;base64,/);
 				assert.ok(a.description.de);
 			}
+		});
+
+		it('shows the icon of the active mode in green', () => {
+			const { dm } = setup({});
+			const svg = a => Buffer.from(a.icon.split(',')[1], 'base64').toString();
+			const actions = dm.functions.list({ mode: 2 });
+			const comfort = actions.find(a => a.id === 'comfort');
+			assert.match(svg(comfort), /#4caf50/);
+			assert.equal(comfort.description.de, 'Komfort (aktiv)');
+			for (const a of actions.filter(x => x.id !== 'comfort')) {
+				assert.match(svg(a), /#2196f3/, a.id);
+			}
+			assert.match(svg(dm.functions.list({ mode: 9 }).find(a => a.id === 'eco')), /#4caf50/);
 		});
 
 		it('stores the values with ack, then presses apply without ack', async () => {
