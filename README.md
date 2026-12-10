@@ -123,6 +123,9 @@ flowchart TB
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (patricknitsch) New state `unreachable` (role `indicator.maintenance.unreach`) for vis and iot, the inverse of `online`
+
 ### 0.10.1 (2026-12-04)
 * (patricknitsch) Device Manager: small cards as in the Shelly adapter, every function under its own icon with a small dialog, compact info view
 * (patricknitsch) The active mode is shown in green, in the Device Manager and in the web component

@@ -142,7 +142,7 @@ Pro Thermostat: `groups.<Gruppe>.thermostats.<Thermostat>`
 
 | Bereich | Datenpunkte |
 | --- | --- |
-| Status | `online`, `heating`, `connection` (cloud / relay / local), `regulationMode`, `thermostatName`, `softwareVersion` |
+| Status | `online`, `unreachable` (Umkehrung von `online`), `heating`, `connection` (cloud / relay / local), `regulationMode`, `thermostatName`, `softwareVersion` |
 | Temperaturen | `temperature.room`, `temperature.floor` |
 | Sollwerte | `setpoint.active`, `setpoint.manual`, `setpoint.comfort`, `setpoint.frostProtection` |
 | Endzeiten | `endTime.comfort`, `endTime.boost` (Ortszeit des Thermostats) |
