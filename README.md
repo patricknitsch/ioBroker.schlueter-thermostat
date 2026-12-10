@@ -123,7 +123,7 @@ flowchart TB
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.10.2 (2026-12-10)
 * (patricknitsch) New state `unreachable` (role `indicator.maintenance.unreach`) for vis and iot, the inverse of `online`
 
 ### 0.10.1 (2026-12-04)
@@ -163,10 +163,6 @@ flowchart TB
 - (patricknitsch) New state setpoint.active (setpoint of the current mode, in schedule mode of the current event), shown on the Device Manager card
 - (patricknitsch) Notifications when the local connection of a thermostat is lost / restored
 - (patricknitsch) Default customer ID is 3 for new instances
-
-### 0.7.4 (2026-06-05)
-
-- (copilot) Fixes for Repo Checker
 
 **Older changelog entries can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).**
 

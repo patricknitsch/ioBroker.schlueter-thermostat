@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "schlueter-thermostat",
-    "version": "0.10.1",
+    "version": "0.10.2",
     "news": {
+      "0.10.2": {
+        "en": "New state `unreachable` (role `indicator.maintenance.unreach`) for vis and iot, the inverse of `online`",
+        "de": "Neuer Status `unerreichbar` (Rolle `indicator.maintenance.unreach`) für Vis und IoT, das Gegenteil von `Online`",
+        "ru": "Новое состояние «недостижимо» (роль `indicator.maintenance.unreach`) для vis и iot, противоположное состоянию «онлайн»",
+        "pt": "Novo estado `inalcançável` (role `indicator.maintenance.unreach`) para vis e iot, o inverso de `online`",
+        "nl": "Nieuwe status `unreachable` (rol `indicator.maintenance.unreach`) voor vis en iot, het omgekeerde van `online`",
+        "fr": "Nouvel état « unreachable » (role « indicator.maintenance.unreach ») pour Vis et IoT, l'inverse de « online »",
+        "it": "Nuovo stato «unreachable» (ruolo «indicator.maintenance.unreach») per vis e iot, l'inverso di «online»",
+        "es": "Nuevo estado «inalcanzable» (rol «indicator.maintenance.unreach») para vis e iot, a la inversa de «en línea»",
+        "pl": "Nowy stan `nieosiągalny` (rola `indicator.mantenance.unreach`) dla vis i iot, odwrotność `online`",
+        "uk": "Новий стан `недосяжний` (роль `індикатора.обслуговування.unreach`) для vis та iot, обернена `online`",
+        "zh-cn": "vis 和 iot 的新状态 “无法访问”（角色 “indicator.maintenance.unreach”），与 “在线” 相反"
+      },
       "0.10.1": {
         "en": "Device Manager: small cards as in the Shelly adapter, every function under its own icon with a small dialog, compact info view\nThe active mode is shown in green, in the Device Manager and in the web component\nWeb component in the new design of the Device Manager card: small values, one icon per function with its own dialog, info list\nFix repository checker warning W5042: the web component build script moved to `scripts/` (refers to #133)\nAI agents (MCP) can ask the adapter for help: it describes its states and how to control the thermostats\nUpdated test dependencies so that the automatic tests run again (refers to #130)",
         "de": "Gerätemanager: Kleine Karten wie im Shelly-Adapter, jedes Symbol mit kleinem Dialog, kompakte Infoansicht\nDer aktive Modus ist grün, im Gerätemanager und in der Webkomponente\nWebkomponente im neuen Design der Geräte-Manager-Karte: kleine Werte, ein Icon pro Funktion, Infoliste\nFix Repository-Checker-Warnung W5042: Das Webbauskript wurde in `scripts/` verschoben (siehe #133)\nKI-Agents (MCP) können den Adapter um Hilfe bitten: Er beschreibt den Zustand und die Thermostate\nTestabhängigkeiten aktualisiert, sodass die Tests wieder laufen (siehe #130)",
@@ -80,19 +93,6 @@
         "pl": "Poprawki dla Repo Checker",
         "uk": "Виправлення для репо-перевірки",
         "zh-cn": "Repo 检查器的修复"
-      },
-      "0.7.2": {
-        "en": "Add Icons for Notifications",
-        "de": "Icons for Notifications hinzufügen",
-        "ru": "Добавить иконки для уведомлений",
-        "pt": "Adicionar Ícones para Notificações",
-        "nl": "Pictogrammen voor meldingen toevoegen",
-        "fr": "Ajouter des icônes pour les notifications",
-        "it": "Aggiungi icone per le notifiche",
-        "es": "Añadir iconos para las notificaciones",
-        "pl": "Dodaj ikony powiadomień",
-        "uk": "Додати іконки для повідомлень",
-        "zh-cn": "添加通知图标"
       }
     },
     "titleLang": {
