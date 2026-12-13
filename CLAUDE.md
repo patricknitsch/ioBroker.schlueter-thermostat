@@ -22,6 +22,7 @@ Guidelines for working on **ioBroker.schlueter-thermostat**, an ioBroker adapter
 | `src-webcomponents/` | Web component source (browser ESM); `npm run build` bundles it into `admin/webcomponents/` – commit the built bundle. `common.webComponents` in `io-package.json` lists plain manifest paths: devices 4.4 ignores the object short form, so don't run `iob-web-components sync-io-package` |
 | `admin/webcomponents/*` | Web component manifest (source, hand-written), icon and built module |
 | `lib/notificationManager.js` | Push notifications (Telegram, Pushover, …) |
+| `lib/systemNotification.js` | Notifications of the ioBroker notification system (scope and categories in `io-package.json` → `notifications`) |
 | `lib/local-manager.js` | Local control: glue between the gateway and the adapter (config, states, persistence, local apply, energy estimate) |
 | `lib/local/gateway.js` | Gateway core: TLS server, links, login detection, relay, local answering, commands with acknowledgement, pass-through |
 | `lib/local/handler-wg4.js`, `lib/local/handler-wd5.js` | Device handlers per thermostat series (login, answers, decoding, commands) |

@@ -50,6 +50,7 @@ const { getThermostatOptions } = require('./lib/web-components');
 const { getAdapterHelp } = require('./lib/help');
 const { SchlueterDeviceManagement } = require('./lib/device-manager');
 const { sendNotification } = require('./lib/notificationManager');
+const { raiseSystemNotification } = require('./lib/systemNotification');
 const { LocalManager } = require('./lib/local-manager');
 const { ActiveSetpoint } = require('./lib/active-setpoint');
 
@@ -527,6 +528,7 @@ class SchlueterThermostat extends utils.Adapter {
 			this.pollFailCount = 0;
 			this.warnedNoCloud = false;
 			if (wasDisconnected && this.config.notifyOnCloudRecovered !== false) {
+				raiseSystemNotification(this, 'cloudConnection', '✅ Cloud connection recovered.');
 				sendNotification(this, '✅ Cloud connection recovered.').catch(() => {});
 			}
 
@@ -573,10 +575,9 @@ class SchlueterThermostat extends utils.Adapter {
 							);
 							this.warnedNoCloud = true;
 							if (this.config.notifyOnCloudOffline !== false) {
-								sendNotification(
-									this,
-									`⚠️ Cloud connection lost (${this.pollFailCount} failures). Last error: ${err?.message || err}`,
-								).catch(() => {});
+								const text = `⚠️ Cloud connection lost (${this.pollFailCount} failures). Last error: ${err?.message || err}`;
+								raiseSystemNotification(this, 'cloudConnection', text);
+								sendNotification(this, text).catch(() => {});
 							}
 						} else {
 							this.log.debug(
@@ -648,12 +649,18 @@ class SchlueterThermostat extends utils.Adapter {
 			this.log.warn(`Thermostat OFFLINE: ${gName} / ${thermostatName} (ThermostatId=${thermostatId})`);
 			this.warnedOffline[thermostatId] = true;
 			if (this.config.notifyOnThermostatOffline !== false) {
+				raiseSystemNotification(
+					this,
+					'deviceConnection',
+					`⚠️ Thermostat offline: ${gName} / ${thermostatName}`,
+				);
 				sendNotification(this, `⚠️ Thermostat offline: ${gName} / ${thermostatName}`).catch(() => {});
 			}
 		}
 		if (onlineNow === true && prevOnline === false) {
 			if (this.config.notifyOnThermostatOnline !== false) {
 				const gName = this.groupNameCache[groupId] || `Group ${groupId}`;
+				raiseSystemNotification(this, 'deviceConnection', `✅ Thermostat online: ${gName} / ${thermostatName}`);
 				sendNotification(this, `✅ Thermostat online: ${gName} / ${thermostatName}`).catch(() => {});
 			}
 		}

@@ -32,7 +32,6 @@
     "localUpstreamPinHelp": "Leeg = het eerst ontvangen certificaat wordt vertrouwd en opgeslagen.",
     "localUpstreamPinLabel": "Certificaatvingerafdruk SHA-256 (optioneel)",
     "localUpstreamPortLabel": "Poort van de apparaatgateway",
-    "localWarning": "IN TEST: lokale besturing wordt nog getest. Ze is bedoeld voor gebruikers die DNS en hostnamen kennen: ze werkt alleen met een DNS-record in je eigen netwerk (Pi-hole, AdGuard, router). Gebruik op eigen risico en meld je bevindingen.",
     "notifyChannelSynoChatLabel": "Synology Chat-kanaal",
     "notifyDevicePushoverLabel": "Pushover-apparaat (optioneel)",
     "notifyEmailSubjectLabel": "E-mailonderwerp",
@@ -57,5 +56,7 @@
     "notifyUseSynoChatLabel": "Synology Chat gebruiken",
     "notifyUseTelegramLabel": "Telegram gebruiken",
     "notifyUseWhatsappLabel": "WhatsApp gebruiken",
-    "notifyUserTelegramLabel": "Telegram-gebruiker / chat-ID (optioneel)"
+    "notifyUserTelegramLabel": "Telegram-gebruiker / chat-ID (optioneel)",
+    "systemNotifyEnabledLabel": "Tonen in de ioBroker-meldingen",
+    "systemNotifyEnabledHelp": "Toont de gekozen categorieën in het ioBroker-meldingssysteem (bel in de admin); de adapter notification-manager kan ze doorsturen. Onafhankelijk van de berichtendiensten hieronder."
 }

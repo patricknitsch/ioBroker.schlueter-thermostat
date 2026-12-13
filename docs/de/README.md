@@ -1,7 +1,7 @@
 # ioBroker.schlueter-thermostat
 
 Fußbodenheizung mit **Schlüter DITRA-HEAT / OJ Microline WD5** (OWD5 / MWD5) in ioBroker – über die Hersteller-Cloud
-und optional **lokal im eigenen Netz** (in Erprobung).
+und optional **lokal im eigenen Netz**.
 
 ---
 
@@ -12,7 +12,7 @@ und optional **lokal im eigenen Netz** (in Erprobung).
 - 📅 Wochenzeitplan, ⚡ Energieverbrauch
 - 🖥️ Device Manager mit Live-Anzeige und kompakter Steuerung
 - 🔔 Benachrichtigungen (Telegram, Pushover, WhatsApp, E-Mail, Signal, Matrix, Synology Chat)
-- 🏠 **Lokale Steuerung (in Erprobung):** Der Adapter übernimmt die Rolle des Hersteller-Gateways – schneller, und auf
+- 🏠 **Lokale Steuerung:** Der Adapter übernimmt die Rolle des Hersteller-Gateways – schneller, und auf
   Wunsch ganz ohne Cloud
 
 ---
@@ -213,11 +213,19 @@ Synology Chat). Ohne ausgewählte Instanz wird automatisch eine laufende genutzt
 | ⚠️ / ✅ Cloud-Verbindung verloren / wiederhergestellt | Adapter erreicht die Cloud nicht mehr / wieder |
 | ⚠️ / ✅ Lokale Verbindung verloren / wiederhergestellt | **Relay und Nur lokal:** Thermostat 2 min ohne lokale Verbindung, oder 10 min nach dem Start keines verbunden |
 
+**ioBroker-Benachrichtigungen** (Option *In den ioBroker-Benachrichtigungen anzeigen*, standardmäßig an): dieselben Meldungen erscheinen auch im ioBroker-Benachrichtigungssystem (Glocke im Admin) – auch ohne Kanal; der Adapter notification-manager kann sie weiterleiten. Die Ereignis-Schalter oben gelten für beides.
+
+| ioBroker-Kategorie | Schweregrad | Meldungen |
+| --- | --- | --- |
+| Thermostat offline/online | notify | Thermostat offline / online, lokale Verbindung verloren / wiederhergestellt |
+| Cloud-Verbindung | notify | Cloud-Verbindung verloren / wiederhergestellt |
+| Warnung der lokalen Steuerung | alert | Kein Thermostat mit dem lokalen Gateway verbunden, Thermostat umgeleitet obwohl die lokale Steuerung aus ist |
+
 ---
 
 ## 🏠 Lokale Steuerung
 
-> **In Erprobung** – für Nutzer, die sich mit DNS und Hostnamen auskennen.
+> Für Nutzer, die sich mit DNS und Hostnamen auskennen.
 > Bestätigt an einem **OWD5** (Firmware 1013W220) in allen Modi; Heizstatus auch an Firmware 1013W213 geprüft. Die WG4-Serie (Nordamerika) ist unterstützt,
 > aber nicht an echter Hardware getestet. Rückmeldungen willkommen.
 

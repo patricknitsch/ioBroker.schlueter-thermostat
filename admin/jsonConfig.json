@@ -130,6 +130,18 @@
 					"lg": 12,
 					"xl": 12
 				},
+				"systemNotifyEnabled": {
+					"type": "checkbox",
+					"label": "systemNotifyEnabledLabel",
+					"help": "systemNotifyEnabledHelp",
+					"default": true,
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
 				"notifyEnabled": {
 					"type": "checkbox",
 					"label": "notifyEnabledLabel",
@@ -144,7 +156,7 @@
 				"_notifyEventsHeader": {
 					"type": "staticText",
 					"text": "notifyEventsHeader",
-					"hidden": "!data.notifyEnabled",
+					"hidden": "(!data.notifyEnabled && data.systemNotifyEnabled === false)",
 					"newLine": true,
 					"style": {
 						"fontWeight": "bold",
@@ -160,7 +172,7 @@
 					"type": "checkbox",
 					"label": "notifyOnThermostatOfflineLabel",
 					"default": true,
-					"hidden": "!data.notifyEnabled",
+					"hidden": "(!data.notifyEnabled && data.systemNotifyEnabled === false)",
 					"newLine": true,
 					"xs": 12,
 					"sm": 12,
@@ -172,7 +184,7 @@
 					"type": "checkbox",
 					"label": "notifyOnThermostatOnlineLabel",
 					"default": true,
-					"hidden": "!data.notifyEnabled",
+					"hidden": "(!data.notifyEnabled && data.systemNotifyEnabled === false)",
 					"newLine": true,
 					"xs": 12,
 					"sm": 12,
@@ -184,7 +196,7 @@
 					"type": "checkbox",
 					"label": "notifyOnCloudOfflineLabel",
 					"default": true,
-					"hidden": "!data.notifyEnabled",
+					"hidden": "(!data.notifyEnabled && data.systemNotifyEnabled === false)",
 					"newLine": true,
 					"xs": 12,
 					"sm": 12,
@@ -196,7 +208,7 @@
 					"type": "checkbox",
 					"label": "notifyOnCloudRecoveredLabel",
 					"default": true,
-					"hidden": "!data.notifyEnabled",
+					"hidden": "(!data.notifyEnabled && data.systemNotifyEnabled === false)",
 					"newLine": true,
 					"xs": 12,
 					"sm": 12,
@@ -208,7 +220,7 @@
 					"type": "checkbox",
 					"label": "notifyOnLocalConnectionLostLabel",
 					"default": true,
-					"hidden": "!data.notifyEnabled || data.localMode === 'off' || !data.localMode",
+					"hidden": "(!data.notifyEnabled && data.systemNotifyEnabled === false) || data.localMode === 'off' || !data.localMode",
 					"newLine": true,
 					"xs": 12,
 					"sm": 12,
@@ -220,7 +232,7 @@
 					"type": "checkbox",
 					"label": "notifyOnLocalConnectionRestoredLabel",
 					"default": true,
-					"hidden": "!data.notifyEnabled || data.localMode === 'off' || !data.localMode",
+					"hidden": "(!data.notifyEnabled && data.systemNotifyEnabled === false) || data.localMode === 'off' || !data.localMode",
 					"newLine": true,
 					"xs": 12,
 					"sm": 12,
@@ -609,21 +621,6 @@
 			"type": "panel",
 			"label": "localTabLabel",
 			"items": {
-				"_localWarning": {
-					"type": "staticText",
-					"text": "localWarning",
-					"newLine": true,
-					"style": {
-						"color": "#d32f2f",
-						"fontWeight": "bold",
-						"whiteSpace": "pre-line"
-					},
-					"xs": 12,
-					"sm": 12,
-					"md": 12,
-					"lg": 12,
-					"xl": 12
-				},
 				"_localHint": {
 					"type": "staticText",
 					"text": "localHint",

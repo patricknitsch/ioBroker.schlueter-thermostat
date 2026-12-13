@@ -32,7 +32,6 @@
     "localUpstreamPinHelp": "Vacío = se confía en el primer certificado recibido y se guarda.",
     "localUpstreamPinLabel": "Huella del certificado SHA-256 (opcional)",
     "localUpstreamPortLabel": "Puerto de la pasarela de dispositivos",
-    "localWarning": "EN PRUEBAS: el control local aún se está probando. Está pensado para usuarios que conocen DNS y nombres de host: solo funciona con un registro DNS en su propia red (Pi-hole, AdGuard, router). Úselo bajo su propia responsabilidad e informe de sus observaciones.",
     "notifyChannelSynoChatLabel": "Canal de Synology Chat",
     "notifyDevicePushoverLabel": "Dispositivo Pushover (opcional)",
     "notifyEmailSubjectLabel": "Asunto del correo",
@@ -57,5 +56,7 @@
     "notifyUseSynoChatLabel": "Usar Synology Chat",
     "notifyUseTelegramLabel": "Usar Telegram",
     "notifyUseWhatsappLabel": "Usar WhatsApp",
-    "notifyUserTelegramLabel": "Usuario / ID de chat de Telegram (opcional)"
+    "notifyUserTelegramLabel": "Usuario / ID de chat de Telegram (opcional)",
+    "systemNotifyEnabledLabel": "Mostrar en las notificaciones de ioBroker",
+    "systemNotifyEnabledHelp": "Muestra las categorías elegidas en el sistema de notificaciones de ioBroker (campana en el admin); el adaptador notification-manager puede reenviarlas. Independiente de los servicios de mensajería de abajo."
 }
