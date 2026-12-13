@@ -1,7 +1,7 @@
 # ioBroker.schlueter-thermostat
 
 Floor heating with **Schlüter DITRA-HEAT / OJ Microline WD5** (OWD5 / MWD5) in ioBroker – via the vendor cloud and
-optionally **locally in your own network** (in testing).
+optionally **locally in your own network**.
 
 ---
 
@@ -12,7 +12,7 @@ optionally **locally in your own network** (in testing).
 - 📅 Weekly schedule, ⚡ energy consumption
 - 🖥️ Device Manager with live view and compact controls
 - 🔔 Notifications (Telegram, Pushover, WhatsApp, e-mail, Signal, Matrix, Synology Chat)
-- 🏠 **Local control (in testing):** the adapter takes over the role of the vendor gateway – faster, and if wanted
+- 🏠 **Local control:** the adapter takes over the role of the vendor gateway – faster, and if wanted
   without any cloud
 
 ---
@@ -225,7 +225,7 @@ Without a selected instance a running one is used automatically.
 
 ## 🏠 Local control
 
-> **In testing** – for users who know DNS and hostnames.
+> For users who know DNS and hostnames.
 > Confirmed on an **OWD5** (firmware 1013W220) in all modes; heating status also checked on firmware 1013W213. The WG4 series (North America) is supported but not
 > tested on real hardware. Feedback welcome.
 

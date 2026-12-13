@@ -1,7 +1,7 @@
 # ioBroker.schlueter-thermostat
 
 Fußbodenheizung mit **Schlüter DITRA-HEAT / OJ Microline WD5** (OWD5 / MWD5) in ioBroker – über die Hersteller-Cloud
-und optional **lokal im eigenen Netz** (in Erprobung).
+und optional **lokal im eigenen Netz**.
 
 ---
 
@@ -12,7 +12,7 @@ und optional **lokal im eigenen Netz** (in Erprobung).
 - 📅 Wochenzeitplan, ⚡ Energieverbrauch
 - 🖥️ Device Manager mit Live-Anzeige und kompakter Steuerung
 - 🔔 Benachrichtigungen (Telegram, Pushover, WhatsApp, E-Mail, Signal, Matrix, Synology Chat)
-- 🏠 **Lokale Steuerung (in Erprobung):** Der Adapter übernimmt die Rolle des Hersteller-Gateways – schneller, und auf
+- 🏠 **Lokale Steuerung:** Der Adapter übernimmt die Rolle des Hersteller-Gateways – schneller, und auf
   Wunsch ganz ohne Cloud
 
 ---
@@ -225,7 +225,7 @@ Synology Chat). Ohne ausgewählte Instanz wird automatisch eine laufende genutzt
 
 ## 🏠 Lokale Steuerung
 
-> **In Erprobung** – für Nutzer, die sich mit DNS und Hostnamen auskennen.
+> Für Nutzer, die sich mit DNS und Hostnamen auskennen.
 > Bestätigt an einem **OWD5** (Firmware 1013W220) in allen Modi; Heizstatus auch an Firmware 1013W213 geprüft. Die WG4-Serie (Nordamerika) ist unterstützt,
 > aber nicht an echter Hardware getestet. Rückmeldungen willkommen.
 

@@ -24,7 +24,7 @@ This adapter integrates <strong>Schlüter / OJ Microline OWD5 thermostats</stron
 
 It is based on the HA Integration from @robbinjanssen. For more informations see the documentation.
 
-> Works via the cloud out of the box. Optional **local control (in testing)**: the adapter can act as the thermostats' device gateway on your LAN (relay or local-only mode) – see the documentation.
+> Works via the cloud out of the box. Optional **local control**: the adapter can act as the thermostats' device gateway on your LAN (relay or local-only mode) – see the documentation.
 
 ##
 
@@ -44,7 +44,7 @@ It is based on the HA Integration from @robbinjanssen. For more informations see
 
 4. Save & start adapter
 
-Optional local control (in testing, for users who know DNS): see the documentation, section _Local control_.
+Optional local control (for users who know DNS): see the documentation, section _Local control_.
 
 For API-Key you can try with: `f219aab4-9ac0-4343-8422-b72203e2fac9`.
 You can find this Key in Forum: `https://community.home-assistant.io/t/mwd5-wifi-thermostat-oj-electronics-microtemp/445601`, so it looks like a
@@ -80,7 +80,7 @@ flowchart LR
   ADP -->|write| OCD5[OCD5 Cloud]
   OCD5 --> TH[Thermostat]
 
-  TH -->|DNS redirect, port 9513| GW[Local gateway - in testing]
+  TH -->|DNS redirect, port 9513| GW[Local gateway]
   GW --> ADP
   GW -.->|relay| VG[Vendor device gateway]
 
@@ -125,7 +125,7 @@ flowchart TB
 -->
 ### **WORK IN PROGRESS**
 * (patricknitsch) Thermostats going offline / online, lost or restored local connections, cloud connection loss and local control warnings are shown in the ioBroker notifications (bell in the admin, forwarded by notification-manager); can be switched off in the settings
-* (patricknitsch) Removed the "in testing" warning of local control from the settings and the log
+* (patricknitsch) Removed the "in testing" notes of local control from the settings, the log and the documentation
 
 ### 0.10.2 (2026-12-10)
 * (patricknitsch) New state `unreachable` (role `indicator.maintenance.unreach`) for vis and iot, the inverse of `online`
