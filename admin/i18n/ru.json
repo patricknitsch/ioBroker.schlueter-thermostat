@@ -32,7 +32,6 @@
     "localUpstreamPinHelp": "Пусто = первому полученному сертификату доверяют и сохраняют его.",
     "localUpstreamPinLabel": "Отпечаток сертификата SHA-256 (необязательно)",
     "localUpstreamPortLabel": "Порт шлюза устройств",
-    "localWarning": "В ТЕСТИРОВАНИИ: локальное управление ещё тестируется. Оно предназначено для пользователей, разбирающихся в DNS и именах хостов: работает только с записью DNS в вашей собственной сети (Pi-hole, AdGuard, роутер). Используйте на свой риск и сообщайте о своих наблюдениях.",
     "notifyChannelSynoChatLabel": "Канал Synology Chat",
     "notifyDevicePushoverLabel": "Устройство Pushover (необязательно)",
     "notifyEmailSubjectLabel": "Тема email",

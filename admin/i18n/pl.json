@@ -32,7 +32,6 @@
     "localUpstreamPinHelp": "Puste = pierwszy otrzymany certyfikat zostaje uznany za zaufany i zapisany.",
     "localUpstreamPinLabel": "Odcisk certyfikatu SHA-256 (opcjonalnie)",
     "localUpstreamPortLabel": "Port bramy urządzeń",
-    "localWarning": "W TESTACH: sterowanie lokalne jest wciąż testowane. Jest przeznaczone dla użytkowników znających DNS i nazwy hostów: działa tylko z rekordem DNS we własnej sieci (Pi-hole, AdGuard, router). Używasz na własne ryzyko – prosimy o zgłaszanie obserwacji.",
     "notifyChannelSynoChatLabel": "Kanał Synology Chat",
     "notifyDevicePushoverLabel": "Urządzenie Pushover (opcjonalnie)",
     "notifyEmailSubjectLabel": "Temat email",

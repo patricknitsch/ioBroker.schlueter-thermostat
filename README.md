@@ -125,6 +125,7 @@ flowchart TB
 -->
 ### **WORK IN PROGRESS**
 * (patricknitsch) Thermostats going offline / online, lost or restored local connections, cloud connection loss and local control warnings are shown in the ioBroker notifications (bell in the admin, forwarded by notification-manager); can be switched off in the settings
+* (patricknitsch) Removed the "in testing" warning of local control from the settings and the log
 
 ### 0.10.2 (2026-12-10)
 * (patricknitsch) New state `unreachable` (role `indicator.maintenance.unreach`) for vis and iot, the inverse of `online`

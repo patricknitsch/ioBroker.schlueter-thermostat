@@ -621,21 +621,6 @@
 			"type": "panel",
 			"label": "localTabLabel",
 			"items": {
-				"_localWarning": {
-					"type": "staticText",
-					"text": "localWarning",
-					"newLine": true,
-					"style": {
-						"color": "#d32f2f",
-						"fontWeight": "bold",
-						"whiteSpace": "pre-line"
-					},
-					"xs": 12,
-					"sm": 12,
-					"md": 12,
-					"lg": 12,
-					"xl": 12
-				},
 				"_localHint": {
 					"type": "staticText",
 					"text": "localHint",

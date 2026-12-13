@@ -32,7 +32,6 @@
     "localUpstreamPinHelp": "Vuoto = il primo certificato ricevuto viene considerato attendibile e salvato.",
     "localUpstreamPinLabel": "Impronta del certificato SHA-256 (opzionale)",
     "localUpstreamPortLabel": "Porta del gateway dei dispositivi",
-    "localWarning": "IN PROVA: il controllo locale è ancora in fase di test. È pensato per utenti esperti di DNS e nomi host: funziona solo con un record DNS nella propria rete (Pi-hole, AdGuard, router). Uso a proprio rischio; si prega di segnalare le proprie osservazioni.",
     "notifyChannelSynoChatLabel": "Canale Synology Chat",
     "notifyDevicePushoverLabel": "Dispositivo Pushover (opzionale)",
     "notifyEmailSubjectLabel": "Oggetto email",

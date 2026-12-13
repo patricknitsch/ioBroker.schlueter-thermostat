@@ -32,7 +32,6 @@
     "localUpstreamPinHelp": "Leer = das zuerst gesehene Zertifikat wird vertraut und gespeichert.",
     "localUpstreamPinLabel": "Zertifikats-Fingerabdruck SHA-256 (optional)",
     "localUpstreamPortLabel": "Port des Geräte-Gateways",
-    "localWarning": "IN ERPROBUNG: Die lokale Steuerung wird noch getestet. Sie richtet sich an Nutzer, die sich mit DNS und Hostnamen auskennen: Sie funktioniert nur mit einem DNS-Eintrag im eigenen Netz (Pi-hole, AdGuard, Router). Nutzung auf eigenes Risiko – bitte Beobachtungen melden.",
     "notifyChannelSynoChatLabel": "Synology-Chat-Kanal",
     "notifyDevicePushoverLabel": "Pushover-Gerät (optional)",
     "notifyEmailSubjectLabel": "E-Mail-Betreff",
