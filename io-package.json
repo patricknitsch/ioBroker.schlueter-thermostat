@@ -168,6 +168,135 @@
       }
     ]
   },
+  "notifications": [
+    {
+      "scope": "schlueter-thermostat",
+      "name": {
+        "en": "Schlüter Thermostat",
+        "de": "Schlüter Thermostat",
+        "ru": "Schlüter Thermostat",
+        "pt": "Schlüter Thermostat",
+        "nl": "Schlüter Thermostat",
+        "fr": "Schlüter Thermostat",
+        "it": "Schlüter Thermostat",
+        "es": "Schlüter Thermostat",
+        "pl": "Schlüter Thermostat",
+        "uk": "Schlüter Thermostat",
+        "zh-cn": "Schlüter Thermostat"
+      },
+      "description": {
+        "en": "Connection state of your Schlüter / OJ thermostats",
+        "de": "Verbindungsstatus deiner Schlüter-/OJ-Thermostate",
+        "ru": "Состояние подключения ваших термостатов Schlüter / OJ",
+        "pt": "Estado de ligação dos seus termóstatos Schlüter / OJ",
+        "nl": "Verbindingsstatus van je Schlüter-/OJ-thermostaten",
+        "fr": "État de connexion de vos thermostats Schlüter / OJ",
+        "it": "Stato di connessione dei tuoi termostati Schlüter / OJ",
+        "es": "Estado de conexión de tus termostatos Schlüter / OJ",
+        "pl": "Stan połączenia Twoich termostatów Schlüter / OJ",
+        "uk": "Стан підключення ваших термостатів Schlüter / OJ",
+        "zh-cn": "您的 Schlüter / OJ 恒温器的连接状态"
+      },
+      "categories": [
+        {
+          "category": "deviceConnection",
+          "name": {
+            "en": "Thermostat offline/online",
+            "de": "Thermostat offline/online",
+            "ru": "Термостат офлайн/онлайн",
+            "pt": "Termóstato offline/online",
+            "nl": "Thermostaat offline/online",
+            "fr": "Thermostat hors ligne/en ligne",
+            "it": "Termostato offline/online",
+            "es": "Termostato sin conexión/en línea",
+            "pl": "Termostat offline/online",
+            "uk": "Термостат офлайн/онлайн",
+            "zh-cn": "恒温器离线/在线"
+          },
+          "description": {
+            "en": "A thermostat went offline or came back online, or its local connection was lost or restored",
+            "de": "Ein Thermostat ist offline gegangen oder wieder online, oder seine lokale Verbindung wurde getrennt oder wiederhergestellt",
+            "ru": "Термостат отключился или снова в сети, либо его локальное подключение потеряно или восстановлено",
+            "pt": "Um termóstato ficou offline ou voltou online, ou a sua ligação local foi perdida ou restabelecida",
+            "nl": "Een thermostaat ging offline of is weer online, of de lokale verbinding is verbroken of hersteld",
+            "fr": "Un thermostat s'est déconnecté ou est de nouveau en ligne, ou sa connexion locale a été perdue ou rétablie",
+            "it": "Un termostato è andato offline o è tornato online, oppure la connessione locale è stata persa o ripristinata",
+            "es": "Un termostato se desconectó o volvió a estar en línea, o su conexión local se perdió o se restableció",
+            "pl": "Termostat przeszedł w tryb offline lub wrócił online albo jego połączenie lokalne zostało utracone lub przywrócone",
+            "uk": "Термостат вийшов з мережі або знову онлайн, або його локальне підключення втрачено чи відновлено",
+            "zh-cn": "恒温器离线或重新上线，或其本地连接已断开或恢复"
+          },
+          "severity": "notify",
+          "regex": [],
+          "limit": 10
+        },
+        {
+          "category": "cloudConnection",
+          "name": {
+            "en": "Cloud connection",
+            "de": "Cloud-Verbindung",
+            "ru": "Подключение к облаку",
+            "pt": "Ligação à nuvem",
+            "nl": "Cloudverbinding",
+            "fr": "Connexion au cloud",
+            "it": "Connessione al cloud",
+            "es": "Conexión con la nube",
+            "pl": "Połączenie z chmurą",
+            "uk": "Підключення до хмари",
+            "zh-cn": "云连接"
+          },
+          "description": {
+            "en": "The OJ cloud could not be reached several times in a row, or the connection recovered",
+            "de": "Die OJ-Cloud war mehrmals hintereinander nicht erreichbar oder die Verbindung ist wiederhergestellt",
+            "ru": "Облако OJ несколько раз подряд было недоступно, или подключение восстановлено",
+            "pt": "A nuvem OJ não esteve acessível várias vezes seguidas, ou a ligação foi restabelecida",
+            "nl": "De OJ-cloud was meerdere keren achter elkaar onbereikbaar of de verbinding is hersteld",
+            "fr": "Le cloud OJ a été injoignable plusieurs fois de suite, ou la connexion a été rétablie",
+            "it": "Il cloud OJ non è stato raggiungibile più volte di seguito, oppure la connessione è stata ripristinata",
+            "es": "La nube de OJ no estuvo disponible varias veces seguidas, o la conexión se restableció",
+            "pl": "Chmura OJ była kilka razy z rzędu nieosiągalna lub połączenie zostało przywrócone",
+            "uk": "Хмара OJ кілька разів поспіль була недоступна, або підключення відновлено",
+            "zh-cn": "多次无法连接 OJ 云，或连接已恢复"
+          },
+          "severity": "notify",
+          "regex": [],
+          "limit": 10
+        },
+        {
+          "category": "localGateway",
+          "name": {
+            "en": "Local control warning",
+            "de": "Warnung der lokalen Steuerung",
+            "ru": "Предупреждение локального управления",
+            "pt": "Aviso do controlo local",
+            "nl": "Waarschuwing lokale besturing",
+            "fr": "Avertissement du contrôle local",
+            "it": "Avviso del controllo locale",
+            "es": "Advertencia del control local",
+            "pl": "Ostrzeżenie sterowania lokalnego",
+            "uk": "Попередження локального керування",
+            "zh-cn": "本地控制警告"
+          },
+          "description": {
+            "en": "No thermostat connects to the local gateway, or a thermostat is redirected to this host while local control is off",
+            "de": "Kein Thermostat verbindet sich mit dem lokalen Gateway, oder ein Thermostat wird auf diesen Host umgeleitet, obwohl die lokale Steuerung aus ist",
+            "ru": "Ни один термостат не подключается к локальному шлюзу, или термостат перенаправлен на этот хост при выключенном локальном управлении",
+            "pt": "Nenhum termóstato se liga ao gateway local, ou um termóstato é redirecionado para este host com o controlo local desligado",
+            "nl": "Geen thermostaat maakt verbinding met de lokale gateway, of een thermostaat wordt naar deze host omgeleid terwijl lokale besturing uit staat",
+            "fr": "Aucun thermostat ne se connecte à la passerelle locale, ou un thermostat est redirigé vers cet hôte alors que le contrôle local est désactivé",
+            "it": "Nessun termostato si collega al gateway locale, oppure un termostato viene reindirizzato a questo host con il controllo locale spento",
+            "es": "Ningún termostato se conecta a la pasarela local, o un termostato se redirige a este host con el control local apagado",
+            "pl": "Żaden termostat nie łączy się z lokalną bramą lub termostat jest przekierowany na ten host, gdy sterowanie lokalne jest wyłączone",
+            "uk": "Жоден термостат не підключається до локального шлюзу, або термостат перенаправлено на цей хост при вимкненому локальному керуванні",
+            "zh-cn": "没有恒温器连接到本地网关，或在本地控制关闭时恒温器被重定向到此主机"
+          },
+          "severity": "alert",
+          "regex": [],
+          "limit": 10
+        }
+      ]
+    }
+  ],
   "native": {
     "provider": "owd5",
     "baseUrlOwd5": "https://owd5-mh015-app.ojelectronics.com",
@@ -215,7 +344,8 @@
     "localUpstreamIp": "",
     "localUpstreamPin": "",
     "localAllowCommands": false,
-    "localCloudPollSec": 300
+    "localCloudPollSec": 300,
+    "systemNotifyEnabled": true
   },
   "protectedNative": [
     "username",

@@ -57,5 +57,7 @@
     "notifyUseSynoChatLabel": "Usa Synology Chat",
     "notifyUseTelegramLabel": "Usa Telegram",
     "notifyUseWhatsappLabel": "Usa WhatsApp",
-    "notifyUserTelegramLabel": "Utente / ID chat Telegram (opzionale)"
+    "notifyUserTelegramLabel": "Utente / ID chat Telegram (opzionale)",
+    "systemNotifyEnabledLabel": "Mostra nelle notifiche di ioBroker",
+    "systemNotifyEnabledHelp": "Mostra le categorie scelte nel sistema di notifiche di ioBroker (campanella nell'admin); l'adattatore notification-manager può inoltrarle. Indipendente dai servizi di messaggistica sotto."
 }

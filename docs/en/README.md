@@ -213,6 +213,14 @@ Without a selected instance a running one is used automatically.
 | ⚠️ / ✅ Cloud connection lost / restored | The adapter cannot reach the cloud any more / again |
 | ⚠️ / ✅ Local connection lost / restored | **Relay and local only:** thermostat without local connection for 2 min, or none connected 10 min after the start |
 
+**ioBroker notifications** (option *Show in the ioBroker notifications*, on by default): the same messages also appear in the ioBroker notification system (bell in the admin) – also without a channel; the adapter notification-manager can forward them. The event switches above apply to both.
+
+| ioBroker category | Severity | Messages |
+| --- | --- | --- |
+| Thermostat offline/online | notify | Thermostat offline / online, local connection lost / restored |
+| Cloud connection | notify | Cloud connection lost / restored |
+| Local control warning | alert | No thermostat connected to the local gateway, thermostat redirected while local control is off |
+
 ---
 
 ## 🏠 Local control

@@ -213,6 +213,14 @@ Synology Chat). Ohne ausgewählte Instanz wird automatisch eine laufende genutzt
 | ⚠️ / ✅ Cloud-Verbindung verloren / wiederhergestellt | Adapter erreicht die Cloud nicht mehr / wieder |
 | ⚠️ / ✅ Lokale Verbindung verloren / wiederhergestellt | **Relay und Nur lokal:** Thermostat 2 min ohne lokale Verbindung, oder 10 min nach dem Start keines verbunden |
 
+**ioBroker-Benachrichtigungen** (Option *In den ioBroker-Benachrichtigungen anzeigen*, standardmäßig an): dieselben Meldungen erscheinen auch im ioBroker-Benachrichtigungssystem (Glocke im Admin) – auch ohne Kanal; der Adapter notification-manager kann sie weiterleiten. Die Ereignis-Schalter oben gelten für beides.
+
+| ioBroker-Kategorie | Schweregrad | Meldungen |
+| --- | --- | --- |
+| Thermostat offline/online | notify | Thermostat offline / online, lokale Verbindung verloren / wiederhergestellt |
+| Cloud-Verbindung | notify | Cloud-Verbindung verloren / wiederhergestellt |
+| Warnung der lokalen Steuerung | alert | Kein Thermostat mit dem lokalen Gateway verbunden, Thermostat umgeleitet obwohl die lokale Steuerung aus ist |
+
 ---
 
 ## 🏠 Lokale Steuerung
