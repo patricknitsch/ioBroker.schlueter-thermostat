@@ -53,6 +53,7 @@ const { sendNotification } = require('./lib/notificationManager');
 const { raiseSystemNotification } = require('./lib/systemNotification');
 const { LocalManager } = require('./lib/local-manager');
 const { ActiveSetpoint } = require('./lib/active-setpoint');
+const { migrateNative } = require('./lib/config-migration');
 
 const BACKOFF_MAX_MS = 3600000; // 1 hour maximum backoff before switching to fixed schedule
 
@@ -326,12 +327,42 @@ class SchlueterThermostat extends utils.Adapter {
 		}
 	}
 
+	/**
+	 * Moves renamed settings (`apiKey`, `localUpstreamPin`) to their new names,
+	 * once per instance. The current run uses the migrated values right away;
+	 * writing the instance object makes js-controller restart the adapter.
+	 */
+	async _migrateConfig() {
+		const config = /** @type {Record<string, any>} */ (this.config);
+		const current = migrateNative(config);
+		if (!current.changed) {
+			return;
+		}
+		Object.assign(config, current.native);
+		try {
+			const id = `system.adapter.${this.namespace}`;
+			const obj = await this.getForeignObjectAsync(id);
+			if (!obj) {
+				return;
+			}
+			const stored = migrateNative(obj.native);
+			if (stored.changed) {
+				obj.native = stored.native;
+				await this.setForeignObjectAsync(id, obj);
+				this.log.info('Settings migrated: apiKey → appKey, localUpstreamPin → localUpstreamFingerprint');
+			}
+		} catch (e) {
+			this.log.warn(`Migrating the settings failed: ${e?.message || e}`);
+		}
+	}
+
 	async onReady() {
 		this.log.info('onReady(): starting adapter');
 		this.safeSetState('info.connection', false, true);
+		await this._migrateConfig();
 
-		if (!this.config.username || !this.config.password || !this.config.apiKey || !this.config.customerId) {
-			this.log.error('Missing config (username/password/apiKey/customerId).');
+		if (!this.config.username || !this.config.password || !this.config.appKey || !this.config.customerId) {
+			this.log.error('Missing config (username/password/appKey/customerId).');
 			return;
 		}
 
@@ -352,7 +383,7 @@ class SchlueterThermostat extends utils.Adapter {
 			baseUrlOcd5: this.config.baseUrlOcd5,
 			username: this.config.username,
 			password: this.config.password,
-			apiKey: this.config.apiKey,
+			apiKey: this.config.appKey,
 			customerId: Number(this.config.customerId),
 		});
 

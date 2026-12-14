@@ -303,7 +303,7 @@
     "baseUrlOcd5": "https://ocd5.azurewebsites.net",
     "username": "",
     "password": "",
-    "apiKey": "f219aab4-9ac0-4343-8422-b72203e2fac9",
+    "appKey": "f219aab4-9ac0-4343-8422-b72203e2fac9",
     "customerId": 3,
     "pollIntervalSec": 60,
     "energyHistory": 0,
@@ -342,7 +342,7 @@
     "localUpstreamHost": "owd5-sl003-thermostat.ojelectronics.com",
     "localUpstreamPort": 9513,
     "localUpstreamIp": "",
-    "localUpstreamPin": "",
+    "localUpstreamFingerprint": "",
     "localAllowCommands": false,
     "localCloudPollSec": 300,
     "systemNotifyEnabled": true

@@ -45,7 +45,7 @@
 					"lg": 4,
 					"xl": 4
 				},
-				"apiKey": {
+				"appKey": {
 					"type": "text",
 					"label": "API Key",
 					"default": "f219aab4-9ac0-4343-8422-b72203e2fac9",
@@ -728,7 +728,7 @@
 					"lg": 4,
 					"xl": 4
 				},
-				"localUpstreamPin": {
+				"localUpstreamFingerprint": {
 					"type": "text",
 					"label": "localUpstreamPinLabel",
 					"default": "",
