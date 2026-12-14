@@ -37,14 +37,23 @@ Werte von dort – sofort statt per Abfrage.
 ## 🚀 Schnellstart
 
 1. Adapter installieren und Instanz öffnen
-2. Zugangsdaten eintragen:
+2. Unter **App / Cloud** die eigene App wählen und deren Login eintragen:
 
 | Einstellung | Hinweis |
 | --- | --- |
-| Username / Password | Login der Schlüter / OJ App |
-| API Key | Standardwert funktioniert in der Regel |
-| Customer ID | Standard: **3** |
+| App / Cloud | Füllt OWD5-URL, Customer ID und API Key (Tabelle unten); **Benutzerdefiniert** für eigene Werte |
+| Username / Password | Login der App |
 | Poll interval | Standard: 60 s (mindestens 10 s) |
+
+| App / Cloud | OWD5-Host | Customer ID |
+| --- | --- | --- |
+| Schlüter HEAT CONTROL (Europa, DITRA-HEAT-E-WiFi / -R6) – Standard | `owd5-sl003-app.ojelectronics.com` | 3 |
+| OJ Microline (OWD5-App) | `owd5-oj001-app.ojelectronics.com` | 1 |
+| SWATT | `owd5-oj001-app.ojelectronics.com` | 99 |
+| Microtemp | `owd5-mh015-app.ojelectronics.com` | 111 |
+
+Alle WD5-Apps nutzen denselben API Key (vorbelegt). Bestehende Instanzen behalten ihre Einstellungen (als
+**Benutzerdefiniert** angezeigt, wenn sie zu keiner App passen).
 
 3. Speichern – die Thermostate erscheinen unter `groups.<Gruppe>.thermostats.<Thermostat>` und im Device Manager.
 

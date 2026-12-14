@@ -55,6 +55,7 @@ const { LocalManager } = require('./lib/local-manager');
 const { ActiveSetpoint } = require('./lib/active-setpoint');
 const { migrateNative } = require('./lib/config-migration');
 const { reconcilePreset } = require('./lib/local/vendor-gateways');
+const { reconcileCloudPreset } = require('./lib/cloud-presets');
 
 const BACKOFF_MAX_MS = 3600000; // 1 hour maximum backoff before switching to fixed schedule
 
@@ -330,8 +331,8 @@ class SchlueterThermostat extends utils.Adapter {
 
 	/**
 	 * Moves renamed settings (`apiKey`, `localUpstreamPin`) to their new names
-	 * and keeps the device gateway preset consistent with the stored hostname,
-	 * once per instance. The current run uses the migrated values right away;
+	 * and keeps the cloud and device gateway presets consistent with the stored
+	 * values, once per instance. The current run uses the migrated values right away;
 	 * writing the instance object makes js-controller restart the adapter.
 	 */
 	async _migrateConfig() {
@@ -339,7 +340,8 @@ class SchlueterThermostat extends utils.Adapter {
 		const migrate = native => {
 			const renamed = migrateNative(native);
 			const preset = reconcilePreset(renamed.native);
-			return { renamed: renamed.changed, preset: preset.changed, native: preset.native };
+			const cloud = reconcileCloudPreset(preset.native);
+			return { renamed: renamed.changed, preset: preset.changed || cloud.changed, native: cloud.native };
 		};
 		const config = /** @type {Record<string, any>} */ (this.config);
 		const current = migrate(config);
@@ -362,7 +364,8 @@ class SchlueterThermostat extends utils.Adapter {
 				}
 				if (stored.preset) {
 					this.log.info(
-						`Settings migrated: device gateway preset set to "${stored.native.localUpstreamPreset}"`,
+						`Settings migrated: presets set to "${stored.native.cloudPreset}" (cloud) and ` +
+							`"${stored.native.localUpstreamPreset}" (device gateway)`,
 					);
 				}
 			}

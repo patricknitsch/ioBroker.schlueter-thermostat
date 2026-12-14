@@ -1,4 +1,11 @@
 {
+    "cloudPresetCustom": "Personalizado",
+    "cloudPresetHelp": "La app que usa con el termostato. Rellena la URL de OWD5, el ID de cliente y la clave API. \"Personalizado\" para otros valores.",
+    "cloudPresetLabel": "App / nube",
+    "cloudPresetMh015": "Microtemp",
+    "cloudPresetOj001": "OJ Microline (app OWD5)",
+    "cloudPresetSl003": "Schlüter HEAT CONTROL (Europa, DITRA-HEAT-E-WiFi / -R6)",
+    "cloudPresetSwatt": "SWATT",
     "API Key": "Clave API",
     "Customer ID": "ID de cliente",
     "Energy History (0=current)": "Historial de energía (0=actual)",

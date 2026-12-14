@@ -1,4 +1,11 @@
 {
+    "cloudPresetCustom": "Свой",
+    "cloudPresetHelp": "Приложение, с которым используется термостат. Заполняет URL OWD5, ID клиента и ключ API. «Свой» для других значений.",
+    "cloudPresetLabel": "Приложение / облако",
+    "cloudPresetMh015": "Microtemp",
+    "cloudPresetOj001": "OJ Microline (приложение OWD5)",
+    "cloudPresetSl003": "Schlüter HEAT CONTROL (Европа, DITRA-HEAT-E-WiFi / -R6)",
+    "cloudPresetSwatt": "SWATT",
     "API Key": "API-ключ",
     "Customer ID": "Идентификатор клиента",
     "Energy History (0=current)": "История энергопотребления (0=текущая)",

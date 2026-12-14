@@ -1,4 +1,11 @@
 {
+    "cloudPresetCustom": "自定义",
+    "cloudPresetHelp": "恒温器使用的应用。自动填写 OWD5 URL、客户 ID 和 API 密钥。其他值请选择“自定义”。",
+    "cloudPresetLabel": "应用 / 云",
+    "cloudPresetMh015": "Microtemp",
+    "cloudPresetOj001": "OJ Microline（OWD5 应用）",
+    "cloudPresetSl003": "Schlüter HEAT CONTROL（欧洲，DITRA-HEAT-E-WiFi / -R6）",
+    "cloudPresetSwatt": "SWATT",
     "API Key": "API密钥",
     "Customer ID": "客户编号",
     "Energy History (0=current)": "能源历史（0=当前）",

@@ -34,13 +34,12 @@ It is based on the HA Integration from @robbinjanssen. For more informations see
 2. Open instance configuration
 3. Enter:
 
-| Setting       | Description                           |
-| ------------- | ------------------------------------- |
-| Username      | Your Schlüter/OJ cloud login          |
-| Password      | Cloud password                        |
-| API Key       | Below works in most cases             |
-| Customer ID   | Found in thermostat info (default: 3) |
-| Poll Interval | Default: 60 seconds                   |
+| Setting       | Description                                                                         |
+| ------------- | ----------------------------------------------------------------------------------- |
+| App / cloud   | Schlüter HEAT CONTROL, OJ Microline, SWATT, Microtemp or "Custom" for own values     |
+| Username      | Login of the app                                                                    |
+| Password      | Password of the app                                                                 |
+| Poll Interval | Default: 60 seconds                                                                 |
 
 4. Save & start adapter
 
@@ -122,6 +121,7 @@ flowchart TB
 <!--
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
+* (patricknitsch) App preset in the settings (Schlüter HEAT CONTROL, OJ Microline, SWATT, Microtemp) fills OWD5 URL, customer ID and API key; "Custom" keeps own values. New instances default to the Schlüter host `owd5-sl003-app.ojelectronics.com`; existing settings are kept
 -->
 ### **WORK IN PROGRESS**
 * (patricknitsch) Local control: device gateway preset in the settings (Schlüter Europe, OJ Microline app, SWATT app, OJ Microline mythermostat.info / Schlüter North America WG4) fills hostname and ports; existing settings are kept (a hand-entered hostname becomes "Custom")

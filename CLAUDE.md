@@ -8,6 +8,7 @@ Guidelines for working on **ioBroker.schlueter-thermostat**, an ioBroker adapter
 |---|---|
 | `main.js` | Adapter lifecycle (`onReady`, `onUnload`, `onStateChange`, `onMessage`), cloud polling with fallback backoff, apply routing |
 | `lib/oj-client.js` | OJ cloud client: OWD5 login / GroupContents / EnergyUsage, OCD5 UpdateThermostat, re-login on 401/403 |
+| `lib/cloud-presets.js` | Known WD5 apps (OWD5 host, customer ID, shared API key) as presets of the admin; `admin/jsonConfig.json` repeats the table in its `onChange` formulas, kept in sync by `test/testCloudPresets.js` |
 | `lib/objects.js` | Object tree: groups, thermostat devices, channels, states, apply folders |
 | `lib/writers.js` | Writes cloud values into the thermostat states (incl. schedule and energy) |
 | `lib/apply-handlers.js` | Cloud writes for the `apply.<mode>.apply` buttons |
