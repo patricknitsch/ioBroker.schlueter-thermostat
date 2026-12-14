@@ -124,7 +124,7 @@ flowchart TB
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.11.0 (2026-12-14)
 * (patricknitsch) Documentation: OWD5 URL, customer ID and device gateway (hostname, port) for each app / region (Schlüter, OJ Microline, SWATT, Microtemp, WG4 North America)
 * (patricknitsch) Thermostats going offline / online, lost or restored local connections, cloud connection loss and local control warnings are shown in the ioBroker notifications (bell in the admin, forwarded by notification-manager); can be switched off in the settings
 * (patricknitsch) Settings `apiKey` and `localUpstreamPin` renamed to `appKey` and `localUpstreamFingerprint` (values are public, not secrets); existing values are migrated automatically on the first start
@@ -156,21 +156,6 @@ flowchart TB
 
 - (patricknitsch) Web component `iob-schlueter-thermostat-card` (ioBroker web-components): thermostat card in the look of the Device Manager with temperatures, status and controls, usable in vis-2, devices, admin and other hosts
 - (patricknitsch) Update Dependencies
-
-### 0.8.0 (2026-11-14)
-
-- (patricknitsch) Add Node.js 26 in test-and-release.yml
-- (patricknitsch) Update Dependencies
-- (patricknitsch) Change icon from png to jpg
-- (patricknitsch) Add experimental local control (BETA): own device gateway with relay and local-only mode, see docs
-- (patricknitsch) Remove the legacy cleanup (option "Legacy Cleanup"); no longer needed since 0.5.2
-- (patricknitsch) Docs: DNS redirect via CNAME
-- (patricknitsch) Local control: DNS check button, DNS check on start and warning when no thermostat connects
-- (patricknitsch) Device Manager: live status indicators on the cards (heating, temperatures, mode, vacation, energy, connection) and in the instance toolbar
-- (patricknitsch) Device Manager: compact single-page controls with thermostat and serial number; information tab removed
-- (patricknitsch) New state setpoint.active (setpoint of the current mode, in schedule mode of the current event), shown on the Device Manager card
-- (patricknitsch) Notifications when the local connection of a thermostat is lost / restored
-- (patricknitsch) Default customer ID is 3 for new instances
 
 **Older changelog entries can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).**
 

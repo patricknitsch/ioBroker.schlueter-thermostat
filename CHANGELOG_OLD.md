@@ -1,4 +1,19 @@
 # Older changes
+## 0.8.0 (2026-11-14)
+
+- (patricknitsch) Add Node.js 26 in test-and-release.yml
+- (patricknitsch) Update Dependencies
+- (patricknitsch) Change icon from png to jpg
+- (patricknitsch) Add experimental local control (BETA): own device gateway with relay and local-only mode, see docs
+- (patricknitsch) Remove the legacy cleanup (option "Legacy Cleanup"); no longer needed since 0.5.2
+- (patricknitsch) Docs: DNS redirect via CNAME
+- (patricknitsch) Local control: DNS check button, DNS check on start and warning when no thermostat connects
+- (patricknitsch) Device Manager: live status indicators on the cards (heating, temperatures, mode, vacation, energy, connection) and in the instance toolbar
+- (patricknitsch) Device Manager: compact single-page controls with thermostat and serial number; information tab removed
+- (patricknitsch) New state setpoint.active (setpoint of the current mode, in schedule mode of the current event), shown on the Device Manager card
+- (patricknitsch) Notifications when the local connection of a thermostat is lost / restored
+- (patricknitsch) Default customer ID is 3 for new instances
+
 ## 0.7.4 (2026-06-05)
 
 - (copilot) Fixes for Repo Checker
