@@ -24,7 +24,7 @@ optionally **locally in your own network**.
 ioBroker ── adapter ─────┤  OWD5 API (read) · OCD5 API (write)              ├── thermostat
             │            └──────────────────────────────────────────────────┘
             │
-            └─ Local gateway (port 9513) ◄──── thermostat (redirected by a DNS record)
+            └─ Local gateway (port 9513 / 9533) ◄──── thermostat (redirected by a DNS record)
                   │
                   └─ Relay: forwards to the vendor cloud (the app keeps working)
 ```
@@ -243,15 +243,25 @@ host – nothing on the thermostat is changed. Delete the DNS record = everythin
 ### Setup
 
 1. Give the ioBroker host a **fixed IP**.
-2. Redirect `owd5-sl003-thermostat.ojelectronics.com` to the ioBroker host in your DNS (Pi-hole, AdGuard, router)
-   (check the hostname in the DNS log of the thermostat if needed):
+2. Find the device gateway of your thermostat:
+
+   | App / region | Series | Hostname | Port |
+   | --- | --- | --- | --- |
+   | Schlüter Europe (customer ID 3) | WD5 | `owd5-sl003-thermostat.ojelectronics.com` | 9513 |
+   | OJ Microline app (OWD5, customer ID 1) | WD5 | `owd5-oj001-thermostat.ojelectronics.com` | 9513 |
+   | SWATT app (customer ID 99) | WD5 | `owd5-r1099-thermostat.ojelectronics.com` | 9513 |
+   | OJ Microline (mythermostat.info) / Schlüter North America | WG4 | `na-thermos.ojelectronics.com` | 9533 |
+
+   Not sure? The DNS log of the thermostat (Pi-hole, AdGuard, router) shows the hostname it queries.
+3. Redirect this hostname to the ioBroker host in your DNS (Pi-hole, AdGuard, router):
    - **Recommended – CNAME** to the name of the ioBroker host (e.g. `iobroker.lan`). The host keeps its name; a
      plain record (A record) makes Pi-hole show the ioBroker host under the thermostat name.
      Pi-hole: *Local DNS → CNAME Records*; Pi-hole must know the target itself (own DNS record or DHCP).
-   - Alternatively: record `owd5-sl003-thermostat.ojelectronics.com` → **IP of the ioBroker host**.
-3. Tab **Local**: mode **Relay**, "Send commands locally" on, save.
-4. **Power-cycle** the thermostat.
-5. Check the toolbar: <img src="../images/home.svg" width="20"> **1** = connected.
+   - Alternatively: record with the hostname → **IP of the ioBroker host**.
+4. Tab **Local**: mode **Relay**, choose the device gateway from the table above (fills hostname and ports; "Custom"
+   for any other), "Send commands locally" on, save.
+5. **Power-cycle** the thermostat.
+6. Check the toolbar: <img src="../images/home.svg" width="20"> **1** = connected.
    <img src="../images/home-warning.svg" width="20"> "No thermostat" = the DNS record does not work.
 
 The **"Check DNS"** button shows where the name points from ioBroker's point of view. If ioBroker runs in Docker with
@@ -263,11 +273,12 @@ its own DNS, it may say "cloud" although the redirect works for the thermostat.
   cloud (refused in local-only mode).
 - **A local command fails** → it is sent via the cloud automatically. Exception: the weekly schedule is local only.
 - **Energy in local-only mode** does not come from the cloud; it is estimated from heating time × load.
-- **Port 9513** must be free and reachable by the thermostat (Docker: publish the port, VLAN: firewall).
+- **Port 9513** (WG4: **9533**) must be free and reachable by the thermostat (Docker: publish the port, VLAN: firewall).
+  If Docker maps it to another port, choose "Custom" and enter the listen port inside the container.
 - **Several thermostats:** one DNS record for all (not yet tested with several real devices).
 - **Back to the cloud:** mode "Off", delete the DNS record, power-cycle the thermostat. If the record stays active,
   the adapter warns.
-- **Security:** any device on the network can reach port 9513 – only use it on a trusted network.
+- **Security:** any device on the network can reach the gateway port – only use it on a trusted network.
 
 ---
 
@@ -275,7 +286,7 @@ its own DNS, it may say "cloud" although the redirect works for the thermostat.
 
 | Problem | Solution |
 | --- | --- |
-| Toolbar <img src="../images/home-warning.svg" width="20"> "No thermostat" | DNS record active? Thermostat power-cycled? Port 9513 reachable? |
+| Toolbar <img src="../images/home-warning.svg" width="20"> "No thermostat" | DNS record active? Thermostat power-cycled? Right device gateway chosen? Port 9513 / 9533 reachable? |
 | Thermostat offline in mode "Off" | DNS record still active – delete it and power-cycle the thermostat |
 | Card shows <img src="../images/cloud.svg" width="20"> Cloud although relay is set | The thermostat is not connected to the adapter (see above) |
 | Need details | Log level **debug**: all cloud requests and – with local control – every message (`Thermostat (…)` / `Vendor gateway (…)`) |

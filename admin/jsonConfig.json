@@ -661,6 +661,26 @@
 					"lg": 4,
 					"xl": 4
 				},
+				"localUpstreamPreset": {
+					"type": "select",
+					"label": "localUpstreamPresetLabel",
+					"help": "localUpstreamPresetHelp",
+					"default": "owd5-sl003",
+					"newLine": true,
+					"hidden": "data.localMode === 'off'",
+					"options": [
+						{ "label": "localPresetSl003", "value": "owd5-sl003" },
+						{ "label": "localPresetOj001", "value": "owd5-oj001" },
+						{ "label": "localPresetR1099", "value": "owd5-r1099" },
+						{ "label": "localPresetWg4Na", "value": "wg4-na" },
+						{ "label": "localPresetCustom", "value": "custom" }
+					],
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
 				"localListenPort": {
 					"type": "number",
 					"label": "localListenPortLabel",
@@ -668,6 +688,11 @@
 					"min": 1,
 					"max": 65535,
 					"hidden": "data.localMode === 'off'",
+					"onChange": {
+						"alsoDependsOn": ["localUpstreamPreset"],
+						"calculateFunc": "(({'owd5-sl003': ['owd5-sl003-thermostat.ojelectronics.com', 9513], 'owd5-oj001': ['owd5-oj001-thermostat.ojelectronics.com', 9513], 'owd5-r1099': ['owd5-r1099-thermostat.ojelectronics.com', 9513], 'wg4-na': ['na-thermos.ojelectronics.com', 9533]})[data.localUpstreamPreset] || [data.localListenPort, data.localListenPort])[1]",
+						"ignoreOwnChanges": true
+					},
 					"xs": 12,
 					"sm": 12,
 					"md": 6,
@@ -680,6 +705,12 @@
 					"default": "owd5-sl003-thermostat.ojelectronics.com",
 					"newLine": true,
 					"hidden": "data.localMode === 'off'",
+					"onChange": {
+						"alsoDependsOn": ["localUpstreamPreset"],
+						"calculateFunc": "(({'owd5-sl003': ['owd5-sl003-thermostat.ojelectronics.com', 9513], 'owd5-oj001': ['owd5-oj001-thermostat.ojelectronics.com', 9513], 'owd5-r1099': ['owd5-r1099-thermostat.ojelectronics.com', 9513], 'wg4-na': ['na-thermos.ojelectronics.com', 9533]})[data.localUpstreamPreset] || [data.localUpstreamHost, data.localUpstreamHost])[0]",
+						"ignoreOwnChanges": true
+					},
+					"disabled": "data.localUpstreamPreset !== 'custom'",
 					"help": "localUpstreamHostHelp",
 					"xs": 12,
 					"sm": 12,
@@ -694,6 +725,12 @@
 					"min": 1,
 					"max": 65535,
 					"hidden": "data.localMode === 'off'",
+					"onChange": {
+						"alsoDependsOn": ["localUpstreamPreset"],
+						"calculateFunc": "(({'owd5-sl003': ['owd5-sl003-thermostat.ojelectronics.com', 9513], 'owd5-oj001': ['owd5-oj001-thermostat.ojelectronics.com', 9513], 'owd5-r1099': ['owd5-r1099-thermostat.ojelectronics.com', 9513], 'wg4-na': ['na-thermos.ojelectronics.com', 9533]})[data.localUpstreamPreset] || [data.localUpstreamPort, data.localUpstreamPort])[1]",
+						"ignoreOwnChanges": true
+					},
+					"disabled": "data.localUpstreamPreset !== 'custom'",
 					"xs": 12,
 					"sm": 12,
 					"md": 6,

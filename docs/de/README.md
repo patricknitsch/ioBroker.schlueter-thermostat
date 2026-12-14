@@ -24,7 +24,7 @@ und optional **lokal im eigenen Netz**.
 ioBroker ── Adapter ─────┤  OWD5-API (lesen) · OCD5-API (schreiben)         ├── Thermostat
             │            └──────────────────────────────────────────────────┘
             │
-            └─ Lokales Gateway (Port 9513) ◄──── Thermostat (per DNS-Eintrag umgeleitet)
+            └─ Lokales Gateway (Port 9513 / 9533) ◄──── Thermostat (per DNS-Eintrag umgeleitet)
                   │
                   └─ Relay: leitet an die Hersteller-Cloud weiter (App funktioniert weiter)
 ```
@@ -243,15 +243,25 @@ den ioBroker-Host um – am Thermostat wird nichts verändert. DNS-Eintrag lösc
 ### Einrichtung
 
 1. ioBroker-Host eine **feste IP** geben.
-2. Im DNS (Pi-hole, AdGuard, Router) `owd5-sl003-thermostat.ojelectronics.com` auf den ioBroker-Host umleiten
-   (Hostname ggf. im DNS-Log des Thermostats nachsehen):
+2. Geräte-Gateway des Thermostats ermitteln:
+
+   | App / Region | Serie | Hostname | Port |
+   | --- | --- | --- | --- |
+   | Schlüter Europa (Kunden-ID 3) | WD5 | `owd5-sl003-thermostat.ojelectronics.com` | 9513 |
+   | OJ Microline App (OWD5, Kunden-ID 1) | WD5 | `owd5-oj001-thermostat.ojelectronics.com` | 9513 |
+   | SWATT App (Kunden-ID 99) | WD5 | `owd5-r1099-thermostat.ojelectronics.com` | 9513 |
+   | OJ Microline (mythermostat.info) / Schlüter Nordamerika | WG4 | `na-thermos.ojelectronics.com` | 9533 |
+
+   Unsicher? Das DNS-Log des Thermostats (Pi-hole, AdGuard, Router) zeigt den abgefragten Hostnamen.
+3. Diesen Hostnamen im DNS (Pi-hole, AdGuard, Router) auf den ioBroker-Host umleiten:
    - **Empfohlen – CNAME** auf den Namen des ioBroker-Hosts (z. B. `iobroker.lan`). Der Host behält seinen Namen;
      ein normaler Eintrag (A-Record) lässt Pi-hole den ioBroker-Host unter dem Thermostat-Namen anzeigen.
      Pi-hole: *Local DNS → CNAME Records*; das Ziel muss Pi-hole selbst kennen (eigener DNS-Eintrag oder DHCP).
-   - Alternativ: Eintrag `owd5-sl003-thermostat.ojelectronics.com` → **IP des ioBroker-Hosts**.
-3. Tab **Lokal**: Modus **Relay**, „Befehle lokal senden“ an, speichern.
-4. Thermostat **stromlos neu starten**.
-5. Toolbar prüfen: <img src="../images/home.svg" width="20"> **1** = verbunden.
+   - Alternativ: Eintrag mit dem Hostnamen → **IP des ioBroker-Hosts**.
+4. Tab **Lokal**: Modus **Relay**, Geräte-Gateway aus der Tabelle oben wählen (füllt Hostname und Ports;
+   „Benutzerdefiniert“ für andere), „Befehle lokal senden“ an, speichern.
+5. Thermostat **stromlos neu starten**.
+6. Toolbar prüfen: <img src="../images/home.svg" width="20"> **1** = verbunden.
    <img src="../images/home-warning.svg" width="20"> „Kein Thermostat“ = DNS-Eintrag greift nicht.
 
 Der Button **„DNS prüfen“** zeigt, wohin der Name aus Sicht von ioBroker zeigt. Läuft ioBroker in Docker mit
@@ -263,11 +273,12 @@ eigenem DNS, kann dort „Cloud“ stehen, obwohl die Umleitung für das Thermos
   die Cloud (im Modus „Nur lokal“ wird er abgelehnt).
 - **Fehlschlag eines lokalen Befehls** → automatisch über die Cloud. Ausnahme: Der Wochenplan geht nur lokal.
 - **Energie im Modus „Nur lokal“** kommt nicht aus der Cloud, sondern wird aus Heizzeit × Heizlast geschätzt.
-- **Port 9513** muss frei und vom Thermostat erreichbar sein (Docker: Port freigeben, VLAN: Firewall).
+- **Port 9513** (WG4: **9533**) muss frei und vom Thermostat erreichbar sein (Docker: Port freigeben, VLAN: Firewall).
+  Bildet Docker ihn auf einen anderen Port ab: „Benutzerdefiniert“ wählen und den Port im Container eintragen.
 - **Mehrere Thermostate:** ein DNS-Eintrag für alle (noch nicht an mehreren echten Geräten getestet).
 - **Zurück zur Cloud:** Modus „Aus“, DNS-Eintrag löschen, Thermostat neu starten. Bleibt der Eintrag aktiv,
   warnt der Adapter.
-- **Sicherheit:** Jedes Gerät im Netz kann Port 9513 erreichen – nur im vertrauenswürdigen Netz nutzen.
+- **Sicherheit:** Jedes Gerät im Netz kann den Gateway-Port erreichen – nur im vertrauenswürdigen Netz nutzen.
 
 ---
 
@@ -275,7 +286,7 @@ eigenem DNS, kann dort „Cloud“ stehen, obwohl die Umleitung für das Thermos
 
 | Problem | Lösung |
 | --- | --- |
-| Toolbar <img src="../images/home-warning.svg" width="20"> „Kein Thermostat“ | DNS-Eintrag aktiv? Thermostat stromlos neu gestartet? Port 9513 erreichbar? |
+| Toolbar <img src="../images/home-warning.svg" width="20"> „Kein Thermostat“ | DNS-Eintrag aktiv? Thermostat stromlos neu gestartet? Richtiges Geräte-Gateway gewählt? Port 9513 / 9533 erreichbar? |
 | Thermostat offline im Modus „Aus“ | DNS-Eintrag noch aktiv – löschen und Thermostat neu starten |
 | Karte zeigt <img src="../images/cloud.svg" width="20"> Cloud trotz Relay | Thermostat ist nicht mit dem Adapter verbunden (siehe oben) |
 | Details nötig | Loglevel **debug**: alle Cloud-Abfragen und – bei lokaler Steuerung – jede Nachricht (`Thermostat (…)` / `Vendor gateway (…)`) |

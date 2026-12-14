@@ -28,6 +28,7 @@ Guidelines for working on **ioBroker.schlueter-thermostat**, an ioBroker adapter
 | `lib/local/handler-wg4.js`, `lib/local/handler-wd5.js` | Device handlers per thermostat series (login, answers, decoding, commands) |
 | `lib/local/protocol.js`, `lib/local/wd5.js` | Field layout of the device protocol (WG4 / WD5) |
 | `lib/local/upstream.js` | Connection to the vendor gateway: resolving, certificate pin, connect |
+| `lib/local/vendor-gateways.js` | Known vendor device gateways per app / region (presets of the admin; `admin/jsonConfig.json` repeats the table in its `onChange` formulas, kept in sync by `test/testVendorGateways.js`) |
 | `lib/local/protobuf.js`, `lib/local/net.js`, `lib/local/cert.js` | Protobuf wire format and framing, network helpers, self-signed certificate |
 | `test/testLocalGateway.js` | Unit tests of the local gateway (simulated thermostat and vendor gateway over real TLS) |
 | `admin/jsonConfig.json`, `admin/i18n/*.json` | Admin UI and its translations |

@@ -338,6 +338,7 @@
     "notifyInstanceSynoChat": "",
     "notifyChannelSynoChat": "",
     "localMode": "off",
+    "localUpstreamPreset": "owd5-sl003",
     "localListenPort": 9513,
     "localUpstreamHost": "owd5-sl003-thermostat.ojelectronics.com",
     "localUpstreamPort": 9513,

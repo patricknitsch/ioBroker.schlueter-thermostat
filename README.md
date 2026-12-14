@@ -80,7 +80,7 @@ flowchart LR
   ADP -->|write| OCD5[OCD5 Cloud]
   OCD5 --> TH[Thermostat]
 
-  TH -->|DNS redirect, port 9513| GW[Local gateway]
+  TH -->|DNS redirect, port 9513 / 9533| GW[Local gateway]
   GW --> ADP
   GW -.->|relay| VG[Vendor device gateway]
 
@@ -124,6 +124,7 @@ flowchart TB
 	### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+* (patricknitsch) Local control: device gateway preset in the settings (Schlüter Europe, OJ Microline app, SWATT app, OJ Microline mythermostat.info / Schlüter North America WG4) fills hostname and ports; existing settings are kept (a hand-entered hostname becomes "Custom")
 * (patricknitsch) Thermostats going offline / online, lost or restored local connections, cloud connection loss and local control warnings are shown in the ioBroker notifications (bell in the admin, forwarded by notification-manager); can be switched off in the settings
 * (patricknitsch) Settings `apiKey` and `localUpstreamPin` renamed to `appKey` and `localUpstreamFingerprint` (values are public, not secrets); existing values are migrated automatically on the first start
 * (patricknitsch) Removed the "in testing" notes of local control from the settings, the log and the documentation
