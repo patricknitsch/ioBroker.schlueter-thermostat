@@ -36,7 +36,7 @@ It is based on the HA Integration from @robbinjanssen. For more informations see
 
 | Setting       | Description                                                                         |
 | ------------- | ----------------------------------------------------------------------------------- |
-| App / cloud   | Schlüter HEAT CONTROL, OJ Microline, SWATT, Microtemp or "Custom" for own values     |
+| App / region  | Schlüter Europe, OJ Microline, SWATT, WG4 North America or "Custom" for own values   |
 | Username      | Login of the app                                                                    |
 | Password      | Password of the app                                                                 |
 | Poll Interval | Default: 60 seconds                                                                 |
@@ -121,10 +121,9 @@ flowchart TB
 <!--
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
-* (patricknitsch) App preset in the settings (Schlüter HEAT CONTROL, OJ Microline, SWATT, Microtemp) fills OWD5 URL, customer ID and API key; "Custom" keeps own values. New instances default to the Schlüter host `owd5-sl003-app.ojelectronics.com`; existing settings are kept
 -->
 ### **WORK IN PROGRESS**
-* (patricknitsch) Local control: device gateway preset in the settings (Schlüter Europe, OJ Microline app, SWATT app, OJ Microline mythermostat.info / Schlüter North America WG4) fills hostname and ports; existing settings are kept (a hand-entered hostname becomes "Custom")
+* (patricknitsch) New setting "App / region" (Schlüter Europe, OJ Microline app, SWATT app, OJ Microline mythermostat.info / Schlüter North America WG4) fills the cloud settings and the device gateway of local control; "Custom" keeps own values. New instances default to the Schlüter host `owd5-sl003-app.ojelectronics.com`; existing settings are kept
 * (patricknitsch) Thermostats going offline / online, lost or restored local connections, cloud connection loss and local control warnings are shown in the ioBroker notifications (bell in the admin, forwarded by notification-manager); can be switched off in the settings
 * (patricknitsch) Settings `apiKey` and `localUpstreamPin` renamed to `appKey` and `localUpstreamFingerprint` (values are public, not secrets); existing values are migrated automatically on the first start
 * (patricknitsch) Removed the "in testing" notes of local control from the settings, the log and the documentation

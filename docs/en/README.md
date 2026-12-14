@@ -37,20 +37,20 @@ there – immediately instead of by polling.
 ## 🚀 Quick start
 
 1. Install the adapter and open the instance
-2. Choose your app under **App / cloud** and enter its login:
+2. Choose your app under **App / region** and enter its login:
 
 | Setting | Note |
 | --- | --- |
-| App / cloud | Fills OWD5 URL, customer ID and API key (table below); **Custom** for your own values |
+| App / region | Fills the cloud settings (OWD5 URL, customer ID, API key) and the device gateway of local control; **Custom** for your own values |
 | Username / Password | Login of the app |
 | Poll interval | Default: 60 s (at least 10 s) |
 
-| App / cloud | OWD5 host | Customer ID |
+| App / region | Cloud (OWD5 host, customer ID) | Device gateway (local control) |
 | --- | --- | --- |
-| Schlüter HEAT CONTROL (Europe, DITRA-HEAT-E-WiFi / -R6) – default | `owd5-sl003-app.ojelectronics.com` | 3 |
-| OJ Microline (OWD5 app) | `owd5-oj001-app.ojelectronics.com` | 1 |
-| SWATT | `owd5-oj001-app.ojelectronics.com` | 99 |
-| Microtemp | `owd5-mh015-app.ojelectronics.com` | 111 |
+| Schlüter Europe (WD5) – default | `owd5-sl003-app.ojelectronics.com`, 3 | `owd5-sl003-thermostat.ojelectronics.com`, port 9513 |
+| OJ Microline app (WD5, OWD5) | `owd5-oj001-app.ojelectronics.com`, 1 | `owd5-oj001-thermostat.ojelectronics.com`, port 9513 |
+| SWATT app (WD5) | `owd5-oj001-app.ojelectronics.com`, 99 | `owd5-r1099-thermostat.ojelectronics.com`, port 9513 |
+| OJ Microline mythermostat.info / Schlüter North America (WG4) | as entered | `na-thermos.ojelectronics.com`, port 9533 |
 
 All WD5 apps share one API key (preset). Existing instances keep their settings (shown as **Custom** if they match
 no app).
@@ -252,23 +252,15 @@ host – nothing on the thermostat is changed. Delete the DNS record = everythin
 ### Setup
 
 1. Give the ioBroker host a **fixed IP**.
-2. Find the device gateway of your thermostat:
-
-   | App / region | Series | Hostname | Port |
-   | --- | --- | --- | --- |
-   | Schlüter Europe (customer ID 3) | WD5 | `owd5-sl003-thermostat.ojelectronics.com` | 9513 |
-   | OJ Microline app (OWD5, customer ID 1) | WD5 | `owd5-oj001-thermostat.ojelectronics.com` | 9513 |
-   | SWATT app (customer ID 99) | WD5 | `owd5-r1099-thermostat.ojelectronics.com` | 9513 |
-   | OJ Microline (mythermostat.info) / Schlüter North America | WG4 | `na-thermos.ojelectronics.com` | 9533 |
-
-   Not sure? The DNS log of the thermostat (Pi-hole, AdGuard, router) shows the hostname it queries.
+2. Check **App / region** in the main tab: it sets the hostname and port of the device gateway (see
+   [Quick start](#-quick-start)). Not sure? The DNS log of the thermostat (Pi-hole, AdGuard, router) shows the
+   hostname it queries.
 3. Redirect this hostname to the ioBroker host in your DNS (Pi-hole, AdGuard, router):
    - **Recommended – CNAME** to the name of the ioBroker host (e.g. `iobroker.lan`). The host keeps its name; a
      plain record (A record) makes Pi-hole show the ioBroker host under the thermostat name.
      Pi-hole: *Local DNS → CNAME Records*; Pi-hole must know the target itself (own DNS record or DHCP).
    - Alternatively: record with the hostname → **IP of the ioBroker host**.
-4. Tab **Local**: mode **Relay**, choose the device gateway from the table above (fills hostname and ports; "Custom"
-   for any other), "Send commands locally" on, save.
+4. Tab **Local**: mode **Relay**, "Send commands locally" on, save.
 5. **Power-cycle** the thermostat.
 6. Check the toolbar: <img src="../images/home.svg" width="20"> **1** = connected.
    <img src="../images/home-warning.svg" width="20"> "No thermostat" = the DNS record does not work.
@@ -283,7 +275,7 @@ its own DNS, it may say "cloud" although the redirect works for the thermostat.
 - **A local command fails** → it is sent via the cloud automatically. Exception: the weekly schedule is local only.
 - **Energy in local-only mode** does not come from the cloud; it is estimated from heating time × load.
 - **Port 9513** (WG4: **9533**) must be free and reachable by the thermostat (Docker: publish the port, VLAN: firewall).
-  If Docker maps it to another port, choose "Custom" and enter the listen port inside the container.
+  If Docker maps it to another port, enter the listen port inside the container.
 - **Several thermostats:** one DNS record for all (not yet tested with several real devices).
 - **Back to the cloud:** mode "Off", delete the DNS record, power-cycle the thermostat. If the record stays active,
   the adapter warns.
@@ -295,7 +287,7 @@ its own DNS, it may say "cloud" although the redirect works for the thermostat.
 
 | Problem | Solution |
 | --- | --- |
-| Toolbar <img src="../images/home-warning.svg" width="20"> "No thermostat" | DNS record active? Thermostat power-cycled? Right device gateway chosen? Port 9513 / 9533 reachable? |
+| Toolbar <img src="../images/home-warning.svg" width="20"> "No thermostat" | DNS record active? Thermostat power-cycled? Right app / region chosen? Port 9513 / 9533 reachable? |
 | Thermostat offline in mode "Off" | DNS record still active – delete it and power-cycle the thermostat |
 | Card shows <img src="../images/cloud.svg" width="20"> Cloud although relay is set | The thermostat is not connected to the adapter (see above) |
 | Need details | Log level **debug**: all cloud requests and – with local control – every message (`Thermostat (…)` / `Vendor gateway (…)`) |

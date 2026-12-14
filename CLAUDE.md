@@ -8,7 +8,7 @@ Guidelines for working on **ioBroker.schlueter-thermostat**, an ioBroker adapter
 |---|---|
 | `main.js` | Adapter lifecycle (`onReady`, `onUnload`, `onStateChange`, `onMessage`), cloud polling with fallback backoff, apply routing |
 | `lib/oj-client.js` | OJ cloud client: OWD5 login / GroupContents / EnergyUsage, OCD5 UpdateThermostat, re-login on 401/403 |
-| `lib/cloud-presets.js` | Known WD5 apps (OWD5 host, customer ID, shared API key) as presets of the admin; `admin/jsonConfig.json` repeats the table in its `onChange` formulas, kept in sync by `test/testCloudPresets.js` |
+| `lib/app-presets.js` | Known apps / regions: cloud (OWD5 host, customer ID, shared API key) and device gateway (host, port) in one preset of the admin; `admin/jsonConfig.json` repeats the table in its `onChange` formulas, kept in sync by `test/testAppPresets.js` |
 | `lib/objects.js` | Object tree: groups, thermostat devices, channels, states, apply folders |
 | `lib/writers.js` | Writes cloud values into the thermostat states (incl. schedule and energy) |
 | `lib/apply-handlers.js` | Cloud writes for the `apply.<mode>.apply` buttons |
@@ -29,7 +29,6 @@ Guidelines for working on **ioBroker.schlueter-thermostat**, an ioBroker adapter
 | `lib/local/handler-wg4.js`, `lib/local/handler-wd5.js` | Device handlers per thermostat series (login, answers, decoding, commands) |
 | `lib/local/protocol.js`, `lib/local/wd5.js` | Field layout of the device protocol (WG4 / WD5) |
 | `lib/local/upstream.js` | Connection to the vendor gateway: resolving, certificate pin, connect |
-| `lib/local/vendor-gateways.js` | Known vendor device gateways per app / region (presets of the admin; `admin/jsonConfig.json` repeats the table in its `onChange` formulas, kept in sync by `test/testVendorGateways.js`) |
 | `lib/local/protobuf.js`, `lib/local/net.js`, `lib/local/cert.js` | Protobuf wire format and framing, network helpers, self-signed certificate |
 | `test/testLocalGateway.js` | Unit tests of the local gateway (simulated thermostat and vendor gateway over real TLS) |
 | `admin/jsonConfig.json`, `admin/i18n/*.json` | Admin UI and its translations |

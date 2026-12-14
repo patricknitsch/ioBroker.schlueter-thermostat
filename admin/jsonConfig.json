@@ -6,17 +6,32 @@
 			"type": "panel",
 			"label": "Main",
 			"items": {
-				"cloudPreset": {
+				"appPreset": {
 					"type": "select",
-					"label": "cloudPresetLabel",
-					"help": "cloudPresetHelp",
+					"label": "appPresetLabel",
+					"help": "appPresetHelp",
 					"default": "sl003",
 					"options": [
-						{ "label": "cloudPresetSl003", "value": "sl003" },
-						{ "label": "cloudPresetOj001", "value": "oj001" },
-						{ "label": "cloudPresetSwatt", "value": "swatt" },
-						{ "label": "cloudPresetMh015", "value": "mh015" },
-						{ "label": "cloudPresetCustom", "value": "custom" }
+						{
+							"label": "appPresetSl003",
+							"value": "sl003"
+						},
+						{
+							"label": "appPresetOj001",
+							"value": "oj001"
+						},
+						{
+							"label": "appPresetSwatt",
+							"value": "swatt"
+						},
+						{
+							"label": "appPresetWg4Na",
+							"value": "wg4-na"
+						},
+						{
+							"label": "appPresetCustom",
+							"value": "custom"
+						}
 					],
 					"xs": 12,
 					"sm": 12,
@@ -30,11 +45,11 @@
 					"default": "https://owd5-sl003-app.ojelectronics.com",
 					"newLine": true,
 					"onChange": {
-						"alsoDependsOn": ["cloudPreset"],
-						"calculateFunc": "(({'sl003': ['https://owd5-sl003-app.ojelectronics.com', 3], 'oj001': ['https://owd5-oj001-app.ojelectronics.com', 1], 'swatt': ['https://owd5-oj001-app.ojelectronics.com', 99], 'mh015': ['https://owd5-mh015-app.ojelectronics.com', 111]})[data.cloudPreset] || [data.baseUrlOwd5])[0]",
+						"alsoDependsOn": ["appPreset"],
+						"calculateFunc": "(({'sl003': ['https://owd5-sl003-app.ojelectronics.com', 3], 'oj001': ['https://owd5-oj001-app.ojelectronics.com', 1], 'swatt': ['https://owd5-oj001-app.ojelectronics.com', 99]})[data.appPreset] || [data.baseUrlOwd5])[0]",
 						"ignoreOwnChanges": true
 					},
-					"disabled": "data.cloudPreset !== 'custom'",
+					"disabled": "data.appPreset !== 'custom' && data.appPreset !== 'wg4-na'",
 					"xs": 12,
 					"sm": 12,
 					"md": 6,
@@ -75,11 +90,11 @@
 					"label": "API Key",
 					"default": "f219aab4-9ac0-4343-8422-b72203e2fac9",
 					"onChange": {
-						"alsoDependsOn": ["cloudPreset"],
-						"calculateFunc": "data.cloudPreset === 'custom' ? data.appKey : 'f219aab4-9ac0-4343-8422-b72203e2fac9'",
+						"alsoDependsOn": ["appPreset"],
+						"calculateFunc": "data.appPreset !== 'custom' && data.appPreset !== 'wg4-na' ? 'f219aab4-9ac0-4343-8422-b72203e2fac9' : data.appKey",
 						"ignoreOwnChanges": true
 					},
-					"disabled": "data.cloudPreset !== 'custom'",
+					"disabled": "data.appPreset !== 'custom' && data.appPreset !== 'wg4-na'",
 					"xs": 12,
 					"sm": 12,
 					"md": 6,
@@ -92,11 +107,11 @@
 					"label": "Customer ID",
 					"default": 3,
 					"onChange": {
-						"alsoDependsOn": ["cloudPreset"],
-						"calculateFunc": "(({'sl003': ['https://owd5-sl003-app.ojelectronics.com', 3], 'oj001': ['https://owd5-oj001-app.ojelectronics.com', 1], 'swatt': ['https://owd5-oj001-app.ojelectronics.com', 99], 'mh015': ['https://owd5-mh015-app.ojelectronics.com', 111]})[data.cloudPreset] || [0, data.customerId])[1]",
+						"alsoDependsOn": ["appPreset"],
+						"calculateFunc": "(({'sl003': ['https://owd5-sl003-app.ojelectronics.com', 3], 'oj001': ['https://owd5-oj001-app.ojelectronics.com', 1], 'swatt': ['https://owd5-oj001-app.ojelectronics.com', 99]})[data.appPreset] || [0, data.customerId])[1]",
 						"ignoreOwnChanges": true
 					},
-					"disabled": "data.cloudPreset !== 'custom'",
+					"disabled": "data.appPreset !== 'custom' && data.appPreset !== 'wg4-na'",
 					"xs": 12,
 					"sm": 12,
 					"md": 6,
@@ -698,26 +713,6 @@
 					"lg": 4,
 					"xl": 4
 				},
-				"localUpstreamPreset": {
-					"type": "select",
-					"label": "localUpstreamPresetLabel",
-					"help": "localUpstreamPresetHelp",
-					"default": "owd5-sl003",
-					"newLine": true,
-					"hidden": "data.localMode === 'off'",
-					"options": [
-						{ "label": "localPresetSl003", "value": "owd5-sl003" },
-						{ "label": "localPresetOj001", "value": "owd5-oj001" },
-						{ "label": "localPresetR1099", "value": "owd5-r1099" },
-						{ "label": "localPresetWg4Na", "value": "wg4-na" },
-						{ "label": "localPresetCustom", "value": "custom" }
-					],
-					"xs": 12,
-					"sm": 12,
-					"md": 6,
-					"lg": 4,
-					"xl": 4
-				},
 				"localListenPort": {
 					"type": "number",
 					"label": "localListenPortLabel",
@@ -726,8 +721,8 @@
 					"max": 65535,
 					"hidden": "data.localMode === 'off'",
 					"onChange": {
-						"alsoDependsOn": ["localUpstreamPreset"],
-						"calculateFunc": "(({'owd5-sl003': ['owd5-sl003-thermostat.ojelectronics.com', 9513], 'owd5-oj001': ['owd5-oj001-thermostat.ojelectronics.com', 9513], 'owd5-r1099': ['owd5-r1099-thermostat.ojelectronics.com', 9513], 'wg4-na': ['na-thermos.ojelectronics.com', 9533]})[data.localUpstreamPreset] || [data.localListenPort, data.localListenPort])[1]",
+						"alsoDependsOn": ["appPreset"],
+						"calculateFunc": "(({'sl003': ['owd5-sl003-thermostat.ojelectronics.com', 9513], 'oj001': ['owd5-oj001-thermostat.ojelectronics.com', 9513], 'swatt': ['owd5-r1099-thermostat.ojelectronics.com', 9513], 'wg4-na': ['na-thermos.ojelectronics.com', 9533]})[data.appPreset] || [0, data.localListenPort])[1]",
 						"ignoreOwnChanges": true
 					},
 					"xs": 12,
@@ -743,12 +738,12 @@
 					"newLine": true,
 					"hidden": "data.localMode === 'off'",
 					"onChange": {
-						"alsoDependsOn": ["localUpstreamPreset"],
-						"calculateFunc": "(({'owd5-sl003': ['owd5-sl003-thermostat.ojelectronics.com', 9513], 'owd5-oj001': ['owd5-oj001-thermostat.ojelectronics.com', 9513], 'owd5-r1099': ['owd5-r1099-thermostat.ojelectronics.com', 9513], 'wg4-na': ['na-thermos.ojelectronics.com', 9533]})[data.localUpstreamPreset] || [data.localUpstreamHost, data.localUpstreamHost])[0]",
+						"alsoDependsOn": ["appPreset"],
+						"calculateFunc": "(({'sl003': ['owd5-sl003-thermostat.ojelectronics.com', 9513], 'oj001': ['owd5-oj001-thermostat.ojelectronics.com', 9513], 'swatt': ['owd5-r1099-thermostat.ojelectronics.com', 9513], 'wg4-na': ['na-thermos.ojelectronics.com', 9533]})[data.appPreset] || [data.localUpstreamHost])[0]",
 						"ignoreOwnChanges": true
 					},
-					"disabled": "data.localUpstreamPreset !== 'custom'",
-					"help": "localUpstreamHostHelp",
+					"disabled": "data.appPreset !== 'custom'",
+					"help": "localUpstreamHostAppHelp",
 					"xs": 12,
 					"sm": 12,
 					"md": 6,
@@ -763,11 +758,11 @@
 					"max": 65535,
 					"hidden": "data.localMode === 'off'",
 					"onChange": {
-						"alsoDependsOn": ["localUpstreamPreset"],
-						"calculateFunc": "(({'owd5-sl003': ['owd5-sl003-thermostat.ojelectronics.com', 9513], 'owd5-oj001': ['owd5-oj001-thermostat.ojelectronics.com', 9513], 'owd5-r1099': ['owd5-r1099-thermostat.ojelectronics.com', 9513], 'wg4-na': ['na-thermos.ojelectronics.com', 9533]})[data.localUpstreamPreset] || [data.localUpstreamPort, data.localUpstreamPort])[1]",
+						"alsoDependsOn": ["appPreset"],
+						"calculateFunc": "(({'sl003': ['owd5-sl003-thermostat.ojelectronics.com', 9513], 'oj001': ['owd5-oj001-thermostat.ojelectronics.com', 9513], 'swatt': ['owd5-r1099-thermostat.ojelectronics.com', 9513], 'wg4-na': ['na-thermos.ojelectronics.com', 9533]})[data.appPreset] || [0, data.localUpstreamPort])[1]",
 						"ignoreOwnChanges": true
 					},
-					"disabled": "data.localUpstreamPreset !== 'custom'",
+					"disabled": "data.appPreset !== 'custom'",
 					"xs": 12,
 					"sm": 12,
 					"md": 6,
