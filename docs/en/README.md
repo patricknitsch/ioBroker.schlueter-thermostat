@@ -290,4 +290,5 @@ its own DNS, it may say "cloud" although the redirect works for the thermostat.
 | Toolbar <img src="../images/home-warning.svg" width="20"> "No thermostat" | DNS record active? Thermostat power-cycled? Right app / region chosen? Port 9513 / 9533 reachable? |
 | Thermostat offline in mode "Off" | DNS record still active – delete it and power-cycle the thermostat |
 | Card shows <img src="../images/cloud.svg" width="20"> Cloud although relay is set | The thermostat is not connected to the adapter (see above) |
+| No cloud connection behind a proxy | Node.js uses `HTTPS_PROXY` only together with `NODE_USE_ENV_PROXY=1` (Node.js 22.21+ / 24+), e.g. in the environment of the ioBroker service |
 | Need details | Log level **debug**: all cloud requests and – with local control – every message (`Thermostat (…)` / `Vendor gateway (…)`) |

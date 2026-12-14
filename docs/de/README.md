@@ -290,4 +290,5 @@ eigenem DNS, kann dort „Cloud“ stehen, obwohl die Umleitung für das Thermos
 | Toolbar <img src="../images/home-warning.svg" width="20"> „Kein Thermostat“ | DNS-Eintrag aktiv? Thermostat stromlos neu gestartet? Richtige App / Region gewählt? Port 9513 / 9533 erreichbar? |
 | Thermostat offline im Modus „Aus“ | DNS-Eintrag noch aktiv – löschen und Thermostat neu starten |
 | Karte zeigt <img src="../images/cloud.svg" width="20"> Cloud trotz Relay | Thermostat ist nicht mit dem Adapter verbunden (siehe oben) |
+| Keine Cloud-Verbindung hinter einem Proxy | Node.js nutzt `HTTPS_PROXY` nur zusammen mit `NODE_USE_ENV_PROXY=1` (Node.js 22.21+ / 24+), z. B. in der Umgebung des ioBroker-Dienstes |
 | Details nötig | Loglevel **debug**: alle Cloud-Abfragen und – bei lokaler Steuerung – jede Nachricht (`Thermostat (…)` / `Vendor gateway (…)`) |
