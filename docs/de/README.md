@@ -37,23 +37,25 @@ Werte von dort – sofort statt per Abfrage.
 ## 🚀 Schnellstart
 
 1. Adapter installieren und Instanz öffnen
-2. Unter **App / Region** die eigene App wählen und deren Login eintragen:
+2. Zugangsdaten eintragen:
 
 | Einstellung | Hinweis |
 | --- | --- |
-| App / Region | Füllt die Cloud-Einstellungen (OWD5-URL, Customer ID, API Key) und das Geräte-Gateway der lokalen Steuerung; **Benutzerdefiniert** für eigene Werte |
-| Username / Password | Login der App |
+| Username / Password | Login der eigenen App |
+| OWD5 Base URL / Customer ID | Je nach App, siehe Tabelle unten (Standard: Customer ID **3**, Schlüter) |
+| API Key | Standardwert gilt für alle WD5-Apps |
 | Poll interval | Standard: 60 s (mindestens 10 s) |
 
-| App / Region | Cloud (OWD5-Host, Customer ID) | Geräte-Gateway (lokale Steuerung) |
-| --- | --- | --- |
-| Schlüter Europa (WD5) – Standard | `owd5-sl003-app.ojelectronics.com`, 3 | `owd5-sl003-thermostat.ojelectronics.com`, Port 9513 |
-| OJ Microline App (WD5, OWD5) | `owd5-oj001-app.ojelectronics.com`, 1 | `owd5-oj001-thermostat.ojelectronics.com`, Port 9513 |
-| SWATT App (WD5) | `owd5-oj001-app.ojelectronics.com`, 99 | `owd5-r1099-thermostat.ojelectronics.com`, Port 9513 |
-| OJ Microline mythermostat.info / Schlüter Nordamerika (WG4) | wie eingetragen | `na-thermos.ojelectronics.com`, Port 9533 |
+| App / Region | OWD5 Base URL | Customer ID | Geräte-Gateway (lokale Steuerung) |
+| --- | --- | --- | --- |
+| Schlüter HEAT CONTROL, Europa (WD5) | `https://owd5-sl003-app.ojelectronics.com` | 3 | `owd5-sl003-thermostat.ojelectronics.com`, Port 9513 |
+| OJ Microline App (WD5, OWD5) | Standard-URL | 1 | `owd5-oj001-thermostat.ojelectronics.com`, Port 9513 |
+| SWATT App (WD5) | Standard-URL | 99 | `owd5-r1099-thermostat.ojelectronics.com`, Port 9513 |
+| Microtemp (WD5) | `https://owd5-mh015-app.ojelectronics.com` | 111 | – |
+| OJ Microline mythermostat.info / Schlüter Nordamerika (WG4) | – | – | `na-thermos.ojelectronics.com`, Port 9533 |
 
-Alle WD5-Apps nutzen denselben API Key (vorbelegt). Bestehende Instanzen behalten ihre Einstellungen (als
-**Benutzerdefiniert** angezeigt, wenn sie zu keiner App passen).
+Standard-URL = die vorbelegte `https://owd5-mh015-app.ojelectronics.com`. Alle WD5-Apps nutzen denselben API Key
+(Standardwert).
 
 3. Speichern – die Thermostate erscheinen unter `groups.<Gruppe>.thermostats.<Thermostat>` und im Device Manager.
 
@@ -252,15 +254,15 @@ den ioBroker-Host um – am Thermostat wird nichts verändert. DNS-Eintrag lösc
 ### Einrichtung
 
 1. ioBroker-Host eine **feste IP** geben.
-2. **App / Region** im Haupt-Tab prüfen: Sie legt Hostname und Port des Geräte-Gateways fest (siehe
-   [Schnellstart](#-schnellstart)). Unsicher? Das DNS-Log des Thermostats (Pi-hole, AdGuard, Router) zeigt den
-   abgefragten Hostnamen.
+2. Geräte-Gateway der eigenen App in der Tabelle unter [Schnellstart](#-schnellstart) nachsehen. Unsicher? Das
+   DNS-Log des Thermostats (Pi-hole, AdGuard, Router) zeigt den abgefragten Hostnamen.
 3. Diesen Hostnamen im DNS (Pi-hole, AdGuard, Router) auf den ioBroker-Host umleiten:
    - **Empfohlen – CNAME** auf den Namen des ioBroker-Hosts (z. B. `iobroker.lan`). Der Host behält seinen Namen;
      ein normaler Eintrag (A-Record) lässt Pi-hole den ioBroker-Host unter dem Thermostat-Namen anzeigen.
      Pi-hole: *Local DNS → CNAME Records*; das Ziel muss Pi-hole selbst kennen (eigener DNS-Eintrag oder DHCP).
    - Alternativ: Eintrag mit dem Hostnamen → **IP des ioBroker-Hosts**.
-4. Tab **Lokal**: Modus **Relay**, „Befehle lokal senden“ an, speichern.
+4. Tab **Lokal**: Modus **Relay**, Hostname und Port des Geräte-Gateways eintragen (Listen-Port = derselbe Port),
+   „Befehle lokal senden“ an, speichern.
 5. Thermostat **stromlos neu starten**.
 6. Toolbar prüfen: <img src="../images/home.svg" width="20"> **1** = verbunden.
    <img src="../images/home-warning.svg" width="20"> „Kein Thermostat“ = DNS-Eintrag greift nicht.
@@ -275,7 +277,6 @@ eigenem DNS, kann dort „Cloud“ stehen, obwohl die Umleitung für das Thermos
 - **Fehlschlag eines lokalen Befehls** → automatisch über die Cloud. Ausnahme: Der Wochenplan geht nur lokal.
 - **Energie im Modus „Nur lokal“** kommt nicht aus der Cloud, sondern wird aus Heizzeit × Heizlast geschätzt.
 - **Port 9513** (WG4: **9533**) muss frei und vom Thermostat erreichbar sein (Docker: Port freigeben, VLAN: Firewall).
-  Bildet Docker ihn auf einen anderen Port ab: den Port im Container als Listen-Port eintragen.
 - **Mehrere Thermostate:** ein DNS-Eintrag für alle (noch nicht an mehreren echten Geräten getestet).
 - **Zurück zur Cloud:** Modus „Aus“, DNS-Eintrag löschen, Thermostat neu starten. Bleibt der Eintrag aktiv,
   warnt der Adapter.
@@ -287,7 +288,7 @@ eigenem DNS, kann dort „Cloud“ stehen, obwohl die Umleitung für das Thermos
 
 | Problem | Lösung |
 | --- | --- |
-| Toolbar <img src="../images/home-warning.svg" width="20"> „Kein Thermostat“ | DNS-Eintrag aktiv? Thermostat stromlos neu gestartet? Richtige App / Region gewählt? Port 9513 / 9533 erreichbar? |
+| Toolbar <img src="../images/home-warning.svg" width="20"> „Kein Thermostat“ | DNS-Eintrag aktiv? Thermostat stromlos neu gestartet? Hostname und Port des richtigen Geräte-Gateways? Port 9513 / 9533 erreichbar? |
 | Thermostat offline im Modus „Aus“ | DNS-Eintrag noch aktiv – löschen und Thermostat neu starten |
 | Karte zeigt <img src="../images/cloud.svg" width="20"> Cloud trotz Relay | Thermostat ist nicht mit dem Adapter verbunden (siehe oben) |
 | Keine Cloud-Verbindung hinter einem Proxy | Node.js nutzt `HTTPS_PROXY` nur zusammen mit `NODE_USE_ENV_PROXY=1` (Node.js 22.21+ / 24+), z. B. in der Umgebung des ioBroker-Dienstes |

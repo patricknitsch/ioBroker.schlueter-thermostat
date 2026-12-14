@@ -6,50 +6,10 @@
 			"type": "panel",
 			"label": "Main",
 			"items": {
-				"appPreset": {
-					"type": "select",
-					"label": "appPresetLabel",
-					"help": "appPresetHelp",
-					"default": "sl003",
-					"options": [
-						{
-							"label": "appPresetSl003",
-							"value": "sl003"
-						},
-						{
-							"label": "appPresetOj001",
-							"value": "oj001"
-						},
-						{
-							"label": "appPresetSwatt",
-							"value": "swatt"
-						},
-						{
-							"label": "appPresetWg4Na",
-							"value": "wg4-na"
-						},
-						{
-							"label": "appPresetCustom",
-							"value": "custom"
-						}
-					],
-					"xs": 12,
-					"sm": 12,
-					"md": 6,
-					"lg": 4,
-					"xl": 4
-				},
 				"baseUrlOwd5": {
 					"type": "text",
 					"label": "OWD5 Base URL",
-					"default": "https://owd5-sl003-app.ojelectronics.com",
-					"newLine": true,
-					"onChange": {
-						"alsoDependsOn": ["appPreset"],
-						"calculateFunc": "(({'sl003': ['https://owd5-sl003-app.ojelectronics.com', 3], 'oj001': ['https://owd5-oj001-app.ojelectronics.com', 1], 'swatt': ['https://owd5-oj001-app.ojelectronics.com', 99]})[data.appPreset] || [data.baseUrlOwd5])[0]",
-						"ignoreOwnChanges": true
-					},
-					"disabled": "data.appPreset !== 'custom' && data.appPreset !== 'wg4-na'",
+					"default": "https://owd5-mh015-app.ojelectronics.com",
 					"xs": 12,
 					"sm": 12,
 					"md": 6,
@@ -89,12 +49,6 @@
 					"type": "text",
 					"label": "API Key",
 					"default": "f219aab4-9ac0-4343-8422-b72203e2fac9",
-					"onChange": {
-						"alsoDependsOn": ["appPreset"],
-						"calculateFunc": "data.appPreset !== 'custom' && data.appPreset !== 'wg4-na' ? 'f219aab4-9ac0-4343-8422-b72203e2fac9' : data.appKey",
-						"ignoreOwnChanges": true
-					},
-					"disabled": "data.appPreset !== 'custom' && data.appPreset !== 'wg4-na'",
 					"xs": 12,
 					"sm": 12,
 					"md": 6,
@@ -106,12 +60,6 @@
 					"type": "number",
 					"label": "Customer ID",
 					"default": 3,
-					"onChange": {
-						"alsoDependsOn": ["appPreset"],
-						"calculateFunc": "(({'sl003': ['https://owd5-sl003-app.ojelectronics.com', 3], 'oj001': ['https://owd5-oj001-app.ojelectronics.com', 1], 'swatt': ['https://owd5-oj001-app.ojelectronics.com', 99]})[data.appPreset] || [0, data.customerId])[1]",
-						"ignoreOwnChanges": true
-					},
-					"disabled": "data.appPreset !== 'custom' && data.appPreset !== 'wg4-na'",
 					"xs": 12,
 					"sm": 12,
 					"md": 6,
@@ -720,11 +668,6 @@
 					"min": 1,
 					"max": 65535,
 					"hidden": "data.localMode === 'off'",
-					"onChange": {
-						"alsoDependsOn": ["appPreset"],
-						"calculateFunc": "(({'sl003': ['owd5-sl003-thermostat.ojelectronics.com', 9513], 'oj001': ['owd5-oj001-thermostat.ojelectronics.com', 9513], 'swatt': ['owd5-r1099-thermostat.ojelectronics.com', 9513], 'wg4-na': ['na-thermos.ojelectronics.com', 9533]})[data.appPreset] || [0, data.localListenPort])[1]",
-						"ignoreOwnChanges": true
-					},
 					"xs": 12,
 					"sm": 12,
 					"md": 6,
@@ -737,13 +680,7 @@
 					"default": "owd5-sl003-thermostat.ojelectronics.com",
 					"newLine": true,
 					"hidden": "data.localMode === 'off'",
-					"onChange": {
-						"alsoDependsOn": ["appPreset"],
-						"calculateFunc": "(({'sl003': ['owd5-sl003-thermostat.ojelectronics.com', 9513], 'oj001': ['owd5-oj001-thermostat.ojelectronics.com', 9513], 'swatt': ['owd5-r1099-thermostat.ojelectronics.com', 9513], 'wg4-na': ['na-thermos.ojelectronics.com', 9533]})[data.appPreset] || [data.localUpstreamHost])[0]",
-						"ignoreOwnChanges": true
-					},
-					"disabled": "data.appPreset !== 'custom'",
-					"help": "localUpstreamHostAppHelp",
+					"help": "localUpstreamHostHelp",
 					"xs": 12,
 					"sm": 12,
 					"md": 6,
@@ -757,12 +694,6 @@
 					"min": 1,
 					"max": 65535,
 					"hidden": "data.localMode === 'off'",
-					"onChange": {
-						"alsoDependsOn": ["appPreset"],
-						"calculateFunc": "(({'sl003': ['owd5-sl003-thermostat.ojelectronics.com', 9513], 'oj001': ['owd5-oj001-thermostat.ojelectronics.com', 9513], 'swatt': ['owd5-r1099-thermostat.ojelectronics.com', 9513], 'wg4-na': ['na-thermos.ojelectronics.com', 9533]})[data.appPreset] || [0, data.localUpstreamPort])[1]",
-						"ignoreOwnChanges": true
-					},
-					"disabled": "data.appPreset !== 'custom'",
 					"xs": 12,
 					"sm": 12,
 					"md": 6,

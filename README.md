@@ -34,12 +34,14 @@ It is based on the HA Integration from @robbinjanssen. For more informations see
 2. Open instance configuration
 3. Enter:
 
-| Setting       | Description                                                                         |
-| ------------- | ----------------------------------------------------------------------------------- |
-| App / region  | Schlüter Europe, OJ Microline, SWATT, WG4 North America or "Custom" for own values   |
-| Username      | Login of the app                                                                    |
-| Password      | Password of the app                                                                 |
-| Poll Interval | Default: 60 seconds                                                                 |
+| Setting       | Description                                                       |
+| ------------- | ----------------------------------------------------------------- |
+| Username      | Login of your app                                                 |
+| Password      | Password of your app                                              |
+| OWD5 URL      | Depends on the app (Schlüter, OJ Microline, SWATT, Microtemp)     |
+| Customer ID   | Depends on the app (Schlüter: 3, OJ Microline: 1, SWATT: 99, Microtemp: 111) |
+| API Key       | The default value works for all WD5 apps                          |
+| Poll Interval | Default: 60 seconds                                               |
 
 4. Save & start adapter
 
@@ -123,7 +125,7 @@ flowchart TB
 	### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
-* (patricknitsch) New setting "App / region" (Schlüter Europe, OJ Microline app, SWATT app, OJ Microline mythermostat.info / Schlüter North America WG4) fills the cloud settings and the device gateway of local control; "Custom" keeps own values. New instances default to the Schlüter host `owd5-sl003-app.ojelectronics.com`; existing settings are kept
+* (patricknitsch) Documentation: OWD5 URL, customer ID and device gateway (hostname, port) for each app / region (Schlüter, OJ Microline, SWATT, Microtemp, WG4 North America)
 * (patricknitsch) Thermostats going offline / online, lost or restored local connections, cloud connection loss and local control warnings are shown in the ioBroker notifications (bell in the admin, forwarded by notification-manager); can be switched off in the settings
 * (patricknitsch) Settings `apiKey` and `localUpstreamPin` renamed to `appKey` and `localUpstreamFingerprint` (values are public, not secrets); existing values are migrated automatically on the first start
 * (patricknitsch) Removed the "in testing" notes of local control from the settings, the log and the documentation

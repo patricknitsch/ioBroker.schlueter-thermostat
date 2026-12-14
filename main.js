@@ -54,7 +54,6 @@ const { raiseSystemNotification } = require('./lib/systemNotification');
 const { LocalManager } = require('./lib/local-manager');
 const { ActiveSetpoint } = require('./lib/active-setpoint');
 const { migrateNative } = require('./lib/config-migration');
-const { reconcilePreset } = require('./lib/app-presets');
 
 const BACKOFF_MAX_MS = 3600000; // 1 hour maximum backoff before switching to fixed schedule
 
@@ -329,21 +328,14 @@ class SchlueterThermostat extends utils.Adapter {
 	}
 
 	/**
-	 * Moves renamed settings (`apiKey`, `localUpstreamPin`) to their new names
-	 * and keeps the app preset consistent with the stored values, once per
-	 * instance. The current run uses the migrated values right away;
+	 * Moves renamed settings (`apiKey`, `localUpstreamPin`) to their new names,
+	 * once per instance. The current run uses the migrated values right away;
 	 * writing the instance object makes js-controller restart the adapter.
 	 */
 	async _migrateConfig() {
-		/** @param {Record<string, unknown> | null | undefined} native instance `native` */
-		const migrate = native => {
-			const renamed = migrateNative(native);
-			const preset = reconcilePreset(renamed.native);
-			return { renamed: renamed.changed, preset: preset.changed, native: preset.native };
-		};
 		const config = /** @type {Record<string, any>} */ (this.config);
-		const current = migrate(config);
-		if (!current.renamed && !current.preset) {
+		const current = migrateNative(config);
+		if (!current.changed) {
 			return;
 		}
 		Object.assign(config, current.native);
@@ -353,16 +345,11 @@ class SchlueterThermostat extends utils.Adapter {
 			if (!obj) {
 				return;
 			}
-			const stored = migrate(obj.native);
-			if (stored.renamed || stored.preset) {
+			const stored = migrateNative(obj.native);
+			if (stored.changed) {
 				obj.native = stored.native;
 				await this.setForeignObjectAsync(id, obj);
-				if (stored.renamed) {
-					this.log.info('Settings migrated: apiKey → appKey, localUpstreamPin → localUpstreamFingerprint');
-				}
-				if (stored.preset) {
-					this.log.info(`Settings migrated: app preset set to "${stored.native.appPreset}"`);
-				}
+				this.log.info('Settings migrated: apiKey → appKey, localUpstreamPin → localUpstreamFingerprint');
 			}
 		} catch (e) {
 			this.log.warn(`Migrating the settings failed: ${e?.message || e}`);
