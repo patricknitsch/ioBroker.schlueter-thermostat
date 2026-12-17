@@ -76,6 +76,14 @@ describe('main – messages', () => {
 		expect(forwarded).to.deep.equal(['dm:instanceInfo']);
 	});
 
+	it('answers a Device Manager message exactly once', async () => {
+		// as js-controller delivers it: to every 'message' listener of the adapter
+		adapter.emit('message', { command: 'dm:instanceInfo', message: {}, from: 'admin', callback: { id: 1 } });
+		await new Promise(resolve => setTimeout(resolve, 50));
+		expect(answers).to.have.length(1);
+		expect(answers[0]).to.have.property('apiVersion');
+	});
+
 	it('lists every command of onMessage in help', () => {
 		const source = fs.readFileSync(path.join(__dirname, '../main.js'), 'utf8');
 		const start = source.indexOf('\tonMessage(obj) {');
