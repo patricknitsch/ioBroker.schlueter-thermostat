@@ -195,7 +195,37 @@ sendTo('schlueter-thermostat.0', 'help', {}, response => log(response.help));
 | Antwort | Inhalt |
 | --- | --- |
 | `help` | Text: Thermostat finden, lesbare Datenpunkte, Apply-Ordner, aktueller Modus der lokalen Steuerung, was vor einem Apply zu prüfen ist |
-| `commands` | `[{ command: 'help', write: false }]` |
+| `commands` | `help`, `getHealth`, `getStateUsages`, `getThermostats`, `checkLocalDns`, alle mit `write: false` |
+
+---
+
+## 🩺 Systemzustand von Admin
+
+Der Adapter beantwortet die Nachricht `getHealth` (`common.supportedMessages.health`). Admin zeigt die Befunde auf der
+Seite „System health“ und meldet einen Fehler als ioBroker-Benachrichtigung. Nur was Admin nicht selbst sieht, ohne
+Anfrage an Cloud oder Thermostat; ein Befund verschwindet, sobald der Zustand vorbei ist. Eine verlorene
+Cloud-Verbindung und Thermostate offline meldet Admin selbst.
+
+| Prüfung | Schwere | Wann |
+| --- | --- | --- |
+| `credentialsMissing` | Fehler | Benutzername, Passwort, App-Key oder Kunden-ID fehlt |
+| `loginRejected` | Fehler | die OJ-Cloud lehnt die Anmeldung ab |
+| `localStartFailed` | Fehler | lokale Steuerung an, aber das lokale Gateway startete nicht (z. B. Port belegt) |
+| `localNoUpstream` | Fehler | Modus „Relay“ ohne Hostname oder IP des Hersteller-Gateways |
+| `localNoThermostat` | Warnung | seit 10 Minuten hat sich kein Thermostat mit dem lokalen Gateway verbunden |
+| `localStaleDns` | Warnung | lokale Steuerung aus, aber ein Thermostat (IP) versucht noch, sich hier zu verbinden (in den letzten 2 Stunden) |
+
+```javascript
+sendTo('schlueter-thermostat.0', 'getHealth', { lang: 'de' }, findings => log(JSON.stringify(findings)));
+```
+
+## 🔗 Wo Datenpunkte verwendet werden
+
+Der Adapter beantwortet die Nachricht `getStateUsages` (`common.supportedMessages.stateUsages`) für den Objekte-Tab von
+Admin („Verwendung“). Der einzige fremde Datenpunkt der Einstellungen ist der `message`-State der
+Synology-Chat-Instanz der Benachrichtigungen (`<instanz>.<kanal>.message`, ohne Kanal `<instanz>.#.message`). Ist die
+Instanz gestoppt, gibt der js-controller ≥ 8.0.1 dieselbe Antwort mit `lib/stateUsagesCollector.js`
+(`common.stateUsagesCollector`).
 
 ---
 

@@ -4,9 +4,18 @@ const assert = require('node:assert/strict');
 const { getAdapterHelp } = require('../lib/help');
 
 describe('help: getAdapterHelp', () => {
-	it('answers with a help text and the read-only help command', () => {
+	it('answers with a help text and the read-only commands', () => {
 		const answer = getAdapterHelp('schlueter-thermostat.0', { pollIntervalSec: 60, localMode: 'off' });
-		assert.deepEqual(answer.commands, [{ command: 'help', write: false }]);
+		assert.deepEqual(answer.commands, [
+			{ command: 'help', write: false },
+			{ command: 'getHealth', write: false },
+			{ command: 'getStateUsages', write: false },
+			{ command: 'getThermostats', write: false },
+			{ command: 'checkLocalDns', write: false },
+		]);
+		for (const { command } of answer.commands) {
+			assert.ok(answer.help.includes(command), command);
+		}
 		assert.equal(typeof answer.help, 'string');
 		assert.ok(answer.help.includes('schlueter-thermostat.0.groups.<groupId>.thermostats.<thermostatId>'));
 		assert.ok(answer.help.includes('apply.manual.setpoint'));
