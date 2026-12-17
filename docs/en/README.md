@@ -195,7 +195,36 @@ sendTo('schlueter-thermostat.0', 'help', {}, response => log(response.help));
 | Answer | Content |
 | --- | --- |
 | `help` | text: finding a thermostat, read-only states, apply folders, current local mode, what to check before an apply |
-| `commands` | `[{ command: 'help', write: false }]` |
+| `commands` | `help`, `getHealth`, `getStateUsages`, `getThermostats`, `checkLocalDns`, all with `write: false` |
+
+---
+
+## 🩺 System health of admin
+
+The adapter answers the message `getHealth` (`common.supportedMessages.health`). Admin shows the findings on the page
+"System health" and reports an error as an ioBroker notification. Only what admin cannot see itself, without a request
+to the cloud or a thermostat; a finding is gone as soon as the condition is over. A lost cloud connection and offline
+thermostats are reported by admin.
+
+| Check | Severity | When |
+| --- | --- | --- |
+| `credentialsMissing` | error | username, password, app key or customer ID is missing |
+| `loginRejected` | error | the OJ cloud rejects the login |
+| `localStartFailed` | error | local control is on, but the local gateway did not start (e.g. port in use) |
+| `localNoUpstream` | error | mode "Relay" without hostname or IP of the vendor gateway |
+| `localNoThermostat` | warning | no thermostat connected to the local gateway for 10 minutes |
+| `localStaleDns` | warning | local control is off, but a thermostat (IP) still tries to connect here (within the last 2 hours) |
+
+```javascript
+sendTo('schlueter-thermostat.0', 'getHealth', { lang: 'en' }, findings => log(JSON.stringify(findings)));
+```
+
+## 🔗 Where states are used
+
+The adapter answers the message `getStateUsages` (`common.supportedMessages.stateUsages`) for the objects tab of admin
+("Used in"). The only foreign state of the settings is the `message` state of the Synology Chat instance of the
+notifications (`<instance>.<channel>.message`, without a channel `<instance>.#.message`). While the instance is
+stopped, js-controller ≥ 8.0.1 gives the same answer with `lib/stateUsagesCollector.js` (`common.stateUsagesCollector`).
 
 ---
 

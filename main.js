@@ -48,6 +48,8 @@ const {
 const { createApplyRouter } = require('./lib/apply-handlers');
 const { getThermostatOptions } = require('./lib/web-components');
 const { getAdapterHelp } = require('./lib/help');
+const health = require('./lib/health');
+const stateUsages = require('./lib/stateUsages');
 const { SchlueterDeviceManagement } = require('./lib/device-manager');
 const { sendNotification } = require('./lib/notificationManager');
 const { raiseSystemNotification } = require('./lib/systemNotification');
@@ -112,6 +114,8 @@ class SchlueterThermostat extends utils.Adapter {
 		this._anyOnlineThisPoll = false;
 		/** Fallback polling: any thermostat present during current poll? */
 		this._hadThermostatsThisPoll = false;
+		/** Conditions for the answer to getHealth (lib/health.js), set and reset by the start, the login and the poll */
+		this._health = { credentialsMissing: false, loginRejected: false, localStartFailed: false };
 
 		this.applyRouter = createApplyRouter(this);
 
@@ -291,6 +295,25 @@ class SchlueterThermostat extends utils.Adapter {
 			}
 			return;
 		}
+		if (obj.command === health.COMMAND) {
+			// system health of admin (common.supportedMessages.health): conditions only the adapter knows
+			if (obj.callback) {
+				this.sendTo(obj.from, obj.command, health.collectHealth(this._healthStatus()), obj.callback);
+			}
+			return;
+		}
+		if (obj.command === stateUsages.COMMAND) {
+			// objects tab "Used in" of admin (common.supportedMessages.stateUsages)
+			if (obj.callback) {
+				this.sendTo(
+					obj.from,
+					obj.command,
+					stateUsages.collectStateUsages(this.namespace, this.config, obj.message),
+					obj.callback,
+				);
+			}
+			return;
+		}
 		if (obj.command === 'checkLocalDns') {
 			this._onCheckLocalDns(obj).catch(e => this.log.warn(`DNS check failed: ${e?.message || e}`));
 			return;
@@ -305,10 +328,47 @@ class SchlueterThermostat extends utils.Adapter {
 				.then(options => obj.callback && this.sendTo(obj.from, obj.command, options, obj.callback));
 			return;
 		}
+		if (!String(obj?.command || '').startsWith('dm:')) {
+			// every message with a callback gets an answer, also an unknown command (adapterhelp.md)
+			if (obj?.callback) {
+				this.sendTo(obj.from, obj.command, { error: `Unknown command: ${obj.command}` }, obj.callback);
+			}
+			return;
+		}
 		if (!this.deviceManagement) {
 			return;
 		}
 		this.deviceManagement.handleAdapterMessage(obj);
+	}
+
+	/**
+	 * The OJ cloud answered a login with an error code (not a network error): the login is rejected.
+	 *
+	 * @param {unknown} err error of a login or a poll
+	 */
+	_noteLoginError(err) {
+		if (/^OWD5 login failed/.test(err instanceof Error ? err.message : '')) {
+			this._health.loginRejected = true;
+		}
+	}
+
+	/**
+	 * The status for the answer to getHealth, with what the local gateway knows.
+	 *
+	 * @returns {Parameters<typeof health.collectHealth>[0]} status
+	 */
+	_healthStatus() {
+		const local = this.local;
+		return {
+			...this._health,
+			localNoUpstream:
+				!!local?.enabled &&
+				local.mode === 'relay' &&
+				!String(this.config.localUpstreamHost || '').trim() &&
+				!String(this.config.localUpstreamIp || '').trim(),
+			localNoThermostat: !!local?.enabled && !!local.warnedNoConnection,
+			staleDnsClients: local && !local.enabled ? local.staleDnsClients : undefined,
+		};
 	}
 
 	/**
@@ -363,6 +423,7 @@ class SchlueterThermostat extends utils.Adapter {
 
 		if (!this.config.username || !this.config.password || !this.config.appKey || !this.config.customerId) {
 			this.log.error('Missing config (username/password/appKey/customerId).');
+			this._health.credentialsMissing = true;
 			return;
 		}
 
@@ -375,6 +436,7 @@ class SchlueterThermostat extends utils.Adapter {
 			await this.local.start();
 		} catch (e) {
 			this.log.error(`Local gateway failed to start: ${e?.message || e}`);
+			this._health.localStartFailed = true;
 		}
 
 		this.client = new OJClient({
@@ -394,6 +456,7 @@ class SchlueterThermostat extends utils.Adapter {
 			this.safeSetState('info.connection', true, true);
 		} catch (e) {
 			this.log.error(`Login failed: ${e?.message || e}`);
+			this._noteLoginError(e);
 			if (!this.local?.enabled) {
 				return;
 			}
@@ -558,6 +621,7 @@ class SchlueterThermostat extends utils.Adapter {
 			this.safeSetState('info.connection', true, true);
 			this.pollFailCount = 0;
 			this.warnedNoCloud = false;
+			this._health.loginRejected = false;
 			if (wasDisconnected && this.config.notifyOnCloudRecovered !== false) {
 				raiseSystemNotification(this, 'cloudConnection', '✅ Cloud connection recovered.');
 				sendNotification(this, '✅ Cloud connection recovered.').catch(() => {});
@@ -591,6 +655,7 @@ class SchlueterThermostat extends utils.Adapter {
 					return;
 				}
 
+				this._noteLoginError(err);
 				const comm = this._isCommError(err);
 
 				if (comm) {
