@@ -1,4 +1,9 @@
 # Older changes
+## 0.9.0 (2026-11-19)
+
+- (patricknitsch) Web component `iob-schlueter-thermostat-card` (ioBroker web-components): thermostat card in the look of the Device Manager with temperatures, status and controls, usable in vis-2, devices, admin and other hosts
+- (patricknitsch) Update Dependencies
+
 ## 0.8.0 (2026-11-14)
 
 - (patricknitsch) Add Node.js 26 in test-and-release.yml
