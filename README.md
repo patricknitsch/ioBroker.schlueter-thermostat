@@ -124,7 +124,7 @@ flowchart TB
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.12.1 (2026-12-18)
 * (patricknitsch) The adapter no longer reads `process.env` (repository checker E5049, compact mode): the one-time warning about `HTTPS_PROXY` without `NODE_USE_ENV_PROXY=1` is removed; the proxy hint stays in the documentation
 
 ### 0.12.0 (2026-12-17)
@@ -149,15 +149,6 @@ flowchart TB
 * (patricknitsch) AI agents (MCP) can ask the adapter for help: it describes its states and how to control the thermostats
 * (patricknitsch) Updated test dependencies so that the automatic tests run again (refers to #130)
 * (@GermanBluefox) The used gateway port is reported to js-controller 8, which warns when a port is used twice
-
-### 0.10.0 (2026-11-27)
-
-- (patricknitsch) Local control (WD5): heating status read from the field that follows the heating on all known firmware; on firmware 1013W213 `heating` stayed off locally and the local energy estimate stayed at 0
-- (patricknitsch) Repository checker findings: local control settings translated into all admin languages, `@types/mocha` removed (part of `@iobroker/testing`), Dependabot also watches `src-webcomponents`
-- (patricknitsch) Local control: the gateway uses the adapter's timers (cleared by ioBroker on unload) instead of plain Node timers
-- (patricknitsch) Local control (WD5): edit the weekly schedule under `apply.scheduleProgram` (filled with the schedule the thermostat reports) and send it locally with `apply.scheduleProgram.apply`
-- (patricknitsch) Web component: pages Overview / Times / Schedule; the mode is chosen from a list (the mode buttons were hidden on small cards); the weekly schedule can be edited and sent
-- (patricknitsch) Device Manager: action "Weekly schedule" opens a page with a tab per day to edit and send the schedule
 
 **Older changelog entries can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).**
 
