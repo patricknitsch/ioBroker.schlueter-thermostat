@@ -179,12 +179,12 @@ describe('device manager details', () => {
 		});
 
 		it('sets a vacation with valid days only', async () => {
-			const { dm, writes } = setup({ ...online, [`${p}.vacation.begin`]: '2026-12-20' });
+			const { dm, writes } = setup({ ...online, [`${p}.vacation.begin`]: '2099-12-20' });
 			const shown = await run(dm, 'vacation', { form: { enabled: true, end: 'soon' } });
-			assert.equal(shown[0][2].data.begin, '2026-12-20');
+			assert.equal(shown[0][2].data.begin, '2099-12-20');
 			assert.deepEqual(writes, [
 				[`${p}.apply.vacation.enabled`, true, true],
-				[`${p}.apply.vacation.begin`, '2026-12-20', true],
+				[`${p}.apply.vacation.begin`, '2099-12-20', true],
 				[`${p}.apply.vacation.apply`, true, false],
 			]);
 		});
