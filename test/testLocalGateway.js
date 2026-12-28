@@ -49,7 +49,7 @@ const UPSTREAM_CERT = generateCertificate('vendor.test');
  * A TLS client that collects the frames it receives.
  *
  * @param {number} port gateway port
- * @returns {Promise<{socket: tls.TLSSocket, frames: Message[], raw: Buffer[], next: (pred?: Function) => Promise<Message>}>} client
+ * @returns {Promise<{socket: tls.TLSSocket, frames: InstanceType<typeof Message>[], raw: Buffer[], next: (pred?: Function) => Promise<InstanceType<typeof Message>>}>} client
  */
 function connectThermostat(port) {
 	return new Promise((resolve, reject) => {
@@ -1120,7 +1120,7 @@ describe('local gateway: WD5 vacation', () => {
 		const kept = (buf, ...path) => {
 			let m = Message.parse(buf);
 			for (const n of path) {
-				m = /** @type {Message} */ (m.message(n));
+				m = /** @type {InstanceType<typeof Message>} */ (m.message(n));
 			}
 			return m.varint(9);
 		};
@@ -1177,7 +1177,7 @@ describe('local gateway: WD5 vacation', () => {
 	it('takes the heating state from 6.5 and counts only 6.4 = 1 as a fallback', () => {
 		/**
 		 * @param {Buffer[]} fields heartbeat fields
-		 * @returns {Message} heartbeat
+		 * @returns {InstanceType<typeof Message>} heartbeat
 		 */
 		const heartbeat = fields =>
 			Message.parse(

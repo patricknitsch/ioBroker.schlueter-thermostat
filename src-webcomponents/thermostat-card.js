@@ -562,7 +562,7 @@ class ThermostatCard extends IobWebComponent {
 	/** @returns {string} the values of the card: small, dimmed rows */
 	#values() {
 		const mode = num(this.#val('regulationMode'));
-		const modeInfo = mode !== null ? MODES[/** @type {keyof MODES} */ (mode)] : undefined;
+		const modeInfo = mode !== null ? MODES[/** @type {keyof typeof MODES} */ (mode)] : undefined;
 		const energy = this.#energy();
 		const rows = [
 			[T.room, `${this.#temp(this.#val('temperature.room'))} °C`],
@@ -637,7 +637,7 @@ class ThermostatCard extends IobWebComponent {
 			case 'day':
 				return String(value).slice(0, 10);
 			case 'mode':
-				return this.text(MODES[/** @type {keyof MODES} */ (n ?? 0)]?.text || T.unknown);
+				return this.text(MODES[/** @type {keyof typeof MODES} */ (n ?? 0)]?.text || T.unknown);
 			case 'connection':
 				return this.text(T[/** @type {'cloud'} */ (String(value))] || String(value));
 			default:
@@ -679,8 +679,9 @@ class ThermostatCard extends IobWebComponent {
 		}
 		const html = blocks.map(b => `<div class="block">${b}</div>`).join('');
 		const element = this.#themed();
-		element.attachShadow({ mode: 'open' }).innerHTML =
-			`<style>${INFO_STYLE}</style>${html ? `<div class="blocks">${html}</div>` : `<div class="empty">${esc(this.text(T.noInfo))}</div>`}`;
+		element.attachShadow({
+			mode: 'open',
+		}).innerHTML = `<style>${INFO_STYLE}</style>${html ? `<div class="blocks">${html}</div>` : `<div class="empty">${esc(this.text(T.noInfo))}</div>`}`;
 		const name = String(
 			this.#val('thermostatName') ||
 				this.text(/** @type {any} */ (this.objects[base]?.common?.name)) ||
