@@ -92,6 +92,7 @@ npm test          # unit tests + package tests
 - `npm run check` covers `main.js`, `lib/` and the tests (with mocha types). Fix type errors with JSDoc casts (`/** @type {…} */ (value)`) instead of disabling the check.
 - Every new module or bug fix gets unit tests. Put them under `test/` as `test/test<Name>.js` (picked up by `npm run test:js`; files under `lib/` are shipped to users). Use `node:assert/strict` or chai.
 - Tests must not use the network or real credentials. Mock `OJClient` / the adapter; for the local gateway use the simulated thermostat and vendor gateway on loopback (`allowLocalUpstream: true`).
+- CI runs the unit tests through the script `test:unit` (the name the ioBroker test action looks for; it calls `test:js`). Don't remove it, the action skips missing scripts silently.
 - Integration tests (`npm run test:integration`) run in CI on Node 22/24/26 for Linux, Windows and macOS.
 
 ### Definition of done
