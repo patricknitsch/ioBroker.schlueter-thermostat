@@ -84,11 +84,13 @@ Guidelines for working on **ioBroker.schlueter-thermostat**, an ioBroker adapter
 Run all of these before every commit or push. They must pass:
 
 ```bash
-npm run lint      # ESLint + Prettier (must be free of errors; `npx prettier --write <file>` for formatting)
+npm run lint      # Oxlint + Oxfmt (must be free of errors; `npm run format` for formatting)
 npm run check     # TypeScript check of the JSDoc types (tsc, must report no errors)
 npm test          # unit tests + package tests
 ```
 
+- Oxlint, Oxfmt and TypeScript 7 come with `@iobroker/ox-config` (configs: `oxlint.config.mts`, `oxfmt.config.mts`). Don't add `typescript`, ESLint or Prettier as own dependencies.
+- TypeScript 7 reads JSDoc strictly: `{object}` has no properties (use the real type, e.g. `ioBroker.Adapter`), a constant needs `typeof` (`keyof typeof MODES`), a class from `require` needs `InstanceType<typeof Message>`.
 - `npm run check` covers `main.js`, `lib/` and the tests (with mocha types). Fix type errors with JSDoc casts (`/** @type {…} */ (value)`) instead of disabling the check.
 - Every new module or bug fix gets unit tests. Put them under `test/` as `test/test<Name>.js` (picked up by `npm run test:js`; files under `lib/` are shipped to users). Use `node:assert/strict` or chai.
 - Tests must not use the network or real credentials. Mock `OJClient` / the adapter; for the local gateway use the simulated thermostat and vendor gateway on loopback (`allowLocalUpstream: true`).
@@ -173,7 +175,7 @@ ioBroker changes faster than your training data: where this file contradicts wha
 
 - Keep dependencies few and maintained, prefer Node.js built-ins. Runtime packages go into `dependencies`, everything else into `devDependencies`.
 - Add packages with `npm install <package>` so `package-lock.json` stays in sync, and commit both files.
-- Do not upgrade major versions of `@iobroker/*` packages, TypeScript or ESLint as a side effect of another task.
+- Do not upgrade major versions of `@iobroker/*` packages, TypeScript or Oxlint / Oxfmt as a side effect of another task.
 
 ### README
 
@@ -182,7 +184,7 @@ ioBroker changes faster than your training data: where this file contradicts wha
 
 ### Typical mistakes of AI agents in ioBroker adapters
 
-- Writing `io-package.json`, the CI workflow or the ESLint configuration from memory instead of keeping the existing files.
+- Writing `io-package.json`, the CI workflow or the Oxlint configuration from memory instead of keeping the existing files.
 - `role: 'state'` everywhere, states without `type`, `read` or `write`, states created below other states, missing parent objects.
 - Ignoring `ack`, or writing commands with `ack: true`.
 - `setObject()` on every start, which deletes the user's settings of the object.
