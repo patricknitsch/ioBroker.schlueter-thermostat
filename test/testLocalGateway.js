@@ -726,6 +726,7 @@ describe('local manager: main states', () => {
 		await m._onState('1021410', { online: false, relayed: false });
 		assert.deepEqual([...m.localStateIds('1021410')], ['online']);
 		assert.equal(written[`${dev}.connection`], 'cloud');
+		await m.stop(); // clears the timer of the lost connection, which would keep mocha running
 	});
 });
 
