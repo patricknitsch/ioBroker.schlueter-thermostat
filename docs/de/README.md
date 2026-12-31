@@ -265,7 +265,7 @@ Synology Chat). Ohne ausgewählte Instanz wird automatisch eine laufende genutzt
 
 | Meldung | Wann |
 | --- | --- |
-| ⚠️ / ✅ Thermostat offline / online | Erreichbarkeit des Thermostats ändert sich |
+| ⚠️ / ✅ Thermostat offline / online | Erreichbarkeit des Thermostats ändert sich. Bei lokaler Steuerung erst nach 2 min und nicht zusätzlich zu „Lokale Verbindung verloren“ |
 | ⚠️ / ✅ Cloud-Verbindung verloren / wiederhergestellt | Adapter erreicht die Cloud nicht mehr / wieder |
 | ⚠️ / ✅ Lokale Verbindung verloren / wiederhergestellt | **Relay und Nur lokal:** Thermostat 2 min ohne lokale Verbindung, oder 10 min nach dem Start keines verbunden |
 

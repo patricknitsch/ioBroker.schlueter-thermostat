@@ -264,7 +264,7 @@ Without a selected instance a running one is used automatically.
 
 | Message | When |
 | --- | --- |
-| ⚠️ / ✅ Thermostat offline / online | Reachability of the thermostat changes |
+| ⚠️ / ✅ Thermostat offline / online | Reachability of the thermostat changes. With local control only after 2 min, and not in addition to "Local connection lost" |
 | ⚠️ / ✅ Cloud connection lost / restored | The adapter cannot reach the cloud any more / again |
 | ⚠️ / ✅ Local connection lost / restored | **Relay and local only:** thermostat without local connection for 2 min, or none connected 10 min after the start |
 

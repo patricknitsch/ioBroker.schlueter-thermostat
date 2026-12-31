@@ -55,6 +55,7 @@ const { sendNotification } = require('./lib/notificationManager');
 const { raiseSystemNotification } = require('./lib/systemNotification');
 const { LocalManager } = require('./lib/local-manager');
 const { ActiveSetpoint } = require('./lib/active-setpoint');
+const { OfflineNotice } = require('./lib/offline-notice');
 const { migrateNative } = require('./lib/config-migration');
 
 const BACKOFF_MAX_MS = 3600000; // 1 hour maximum backoff before switching to fixed schedule
@@ -92,8 +93,8 @@ class SchlueterThermostat extends utils.Adapter {
 
 		/** ThermostatId -> last known online */
 		this.lastOnline = {};
-		/** ThermostatId -> did we already warn for current offline phase? */
-		this.warnedOffline = {};
+		/** When to report a thermostat as offline / online */
+		this.offlineNotice = new OfflineNotice();
 		/** CloudOffline */
 		this.pollFailCount = 0;
 		this.POLL_FAIL_THRESHOLD = 3;
@@ -738,30 +739,26 @@ class SchlueterThermostat extends utils.Adapter {
 			this._anyOnlineThisPoll = true;
 		}
 
-		// Online transition warning (once)
-		const prevOnline = this.lastOnline[thermostatId];
-		if (prevOnline === true && onlineNow === false && !this.warnedOffline[thermostatId]) {
-			const gName = this.groupNameCache[groupId] || `Group ${groupId}`;
+		// Offline / online messages (once per outage)
+		const notice = this.offlineNotice.update(thermostatId, {
+			online: onlineNow,
+			wasOnline: this.lastOnline[thermostatId],
+			localReturnTold: localConnected && this.config.notifyOnLocalConnectionRestored !== false,
+			localLoss: (serial && this.local?.localLoss(serial)) || null,
+		});
+		const gName = this.groupNameCache[groupId] || `Group ${groupId}`;
+		if (notice.warn) {
 			this.log.warn(`Thermostat OFFLINE: ${gName} / ${thermostatName} (ThermostatId=${thermostatId})`);
-			this.warnedOffline[thermostatId] = true;
-			if (this.config.notifyOnThermostatOffline !== false) {
-				raiseSystemNotification(
-					this,
-					'deviceConnection',
-					`⚠️ Thermostat offline: ${gName} / ${thermostatName}`,
-				);
-				sendNotification(this, `⚠️ Thermostat offline: ${gName} / ${thermostatName}`).catch(() => {});
-			}
 		}
-		if (onlineNow === true && prevOnline === false) {
-			if (this.config.notifyOnThermostatOnline !== false) {
-				const gName = this.groupNameCache[groupId] || `Group ${groupId}`;
-				raiseSystemNotification(this, 'deviceConnection', `✅ Thermostat online: ${gName} / ${thermostatName}`);
-				sendNotification(this, `✅ Thermostat online: ${gName} / ${thermostatName}`).catch(() => {});
-			}
+		if (notice.notifyOffline && this.config.notifyOnThermostatOffline !== false) {
+			const text = `⚠️ Thermostat offline: ${gName} / ${thermostatName}`;
+			raiseSystemNotification(this, 'deviceConnection', text);
+			sendNotification(this, text).catch(() => {});
 		}
-		if (onlineNow === true) {
-			this.warnedOffline[thermostatId] = false;
+		if (notice.notifyOnline && this.config.notifyOnThermostatOnline !== false) {
+			const text = `✅ Thermostat online: ${gName} / ${thermostatName}`;
+			raiseSystemNotification(this, 'deviceConnection', text);
+			sendNotification(this, text).catch(() => {});
 		}
 		this.lastOnline[thermostatId] = onlineNow;
 

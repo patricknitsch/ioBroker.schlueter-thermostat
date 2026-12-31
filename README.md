@@ -124,6 +124,9 @@ flowchart TB
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (patricknitsch) Local control: a short interruption of the local connection no longer leads to a "Thermostat offline" warning, and a longer one leads to one message instead of two
+
 ### 0.13.1 (2026-12-31)
 * (patricknitsch) **Changed look:** the dashboard tile looks like the tiles of devices: symbol on a round plate, big value, name and status, tinted while the device is on. It arranges itself for 1×1, 2×½, 2×1, 1×2 and 2×2 instead of being squeezed, and can take the height of its content where the host offers it
 * (patricknitsch) Dashboard tile: history of the last hours on the tile, with minimum and maximum of today and a trend arrow; a click on the tile opens the details with all functions and the history of every value (1 h to 7 days). Period, big value and another state for the history are chosen in the settings
