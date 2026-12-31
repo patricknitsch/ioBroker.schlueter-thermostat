@@ -1074,6 +1074,54 @@ describe('local gateway: silent vendor gateway', function () {
 	});
 });
 
+describe('local gateway: late acknowledgement', () => {
+	const make = timeouts => {
+		const gw = /** @type {any} */ (
+			new LocalGateway({ mode: 'relay', cert: CERT.cert, key: CERT.key, listenPort: 0, timeouts })
+		);
+		const states = [];
+		gw.on('state', (serial, fields) => states.push(fields));
+		const link = {
+			serial: '1021410',
+			closed: false,
+			raw: false,
+			sent: new Map(),
+			pending: new Map(),
+			lock: Promise.resolve(),
+			socket: { write() {} },
+			handler: { command: () => ({ build: () => Buffer.alloc(0), done: () => ({ regulationMode: 3 }) }) },
+		};
+		gw.links.set('1021410', link);
+		return { gw, link, states };
+	};
+	const ack = ok => Message.parse(Buffer.concat([encodeField(1, 101), encodeField(3, ok)]));
+
+	it('waits longer than the Wi-Fi of a thermostat sleeps', () => {
+		assert.equal(make({}).gw.timeouts.ack, 40_000);
+	});
+
+	it('still updates the states', async () => {
+		const { gw, link, states } = make({ ack: 20 });
+		await assert.rejects(gw.apply('1021410', { mode: 3 }), /did not acknowledge/);
+		assert.deepEqual(states, []);
+		assert.equal(gw._acknowledged(link, ack(1)), true);
+		assert.deepEqual(states, [{ regulationMode: 3 }]);
+		assert.equal(gw._acknowledged(link, ack(1)), false, 'counts once');
+	});
+
+	it('changes nothing when refused, and counts as foreign when far too late', async () => {
+		const refused = make({ ack: 20 });
+		await assert.rejects(refused.gw.apply('1021410', { mode: 3 }));
+		assert.equal(refused.gw._acknowledged(refused.link, ack(2)), true);
+		assert.deepEqual(refused.states, []);
+		const old = make({ ack: 5, lateAck: 10 });
+		await assert.rejects(old.gw.apply('1021410', { mode: 3 }));
+		await wait(20);
+		assert.equal(old.gw._acknowledged(old.link, ack(1)), false);
+		assert.deepEqual(old.states, []);
+	});
+});
+
 describe('local gateway: several thermostats', function () {
 	this.timeout(10000);
 
