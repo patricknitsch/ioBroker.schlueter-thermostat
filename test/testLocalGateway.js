@@ -1531,9 +1531,14 @@ describe('local manager: local connection lost / restored', () => {
 
 	it('reports a loss after the grace time and the return after it', async () => {
 		const { m, logs, fire } = make();
+		assert.equal(m.localLoss('1021410'), null);
 		await m._onState('1021410', { online: false, relayed: false });
+		assert.equal(m.localLoss('1021410'), 'waiting');
 		fire();
 		await wait(10);
+		assert.equal(m.localLoss('1021410'), 'reported');
+		m.cfg.notifyOnLocalConnectionLost = false;
+		assert.equal(m.localLoss('1021410'), null, 'nobody was notified');
 		assert.equal(logs.warn.length, 1);
 		assert.match(logs.warn[0], /local connection of Bad lost/);
 
@@ -1541,6 +1546,7 @@ describe('local manager: local connection lost / restored', () => {
 		await m._onState('1021410', { online: true, relayed: true });
 		await wait(10);
 		assert.ok(logs.info.some(t => /local connection of Bad restored/.test(t)));
+		assert.equal(m.localLoss('1021410'), null);
 	});
 
 	it('stays quiet for a short reconnect and while stopping', async () => {

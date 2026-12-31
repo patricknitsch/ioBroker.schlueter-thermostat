@@ -26,6 +26,7 @@ Guidelines for working on **ioBroker.schlueter-thermostat**, an ioBroker adapter
 | `src-webcomponents/` | Web component source (browser ESM); `npm run build` bundles it into `admin/webcomponents/` – commit the built bundle. `common.webComponents` in `io-package.json` lists plain manifest paths: devices 4.4 ignores the object short form, so don't run `iob-web-components sync-io-package` |
 | `src-webcomponents/tile.js` | Look of the tile, history and detail dialog. The same file in grohe-smarthome, schlueter-thermostat and smartthings-local: copy every change to the others |
 | `admin/webcomponents/*` | Web component manifest (source, hand-written), icon and built module |
+| `lib/offline-notice.js` | When a thermostat is reported as offline / online: waits for the grace time of the local connection, one message per outage |
 | `lib/notificationManager.js` | Push notifications (Telegram, Pushover, …) |
 | `lib/systemNotification.js` | Notifications of the ioBroker notification system (scope and categories in `io-package.json` → `notifications`) |
 | `lib/local-manager.js` | Local control: glue between the gateway and the adapter (config, states, persistence, local apply, energy estimate) |

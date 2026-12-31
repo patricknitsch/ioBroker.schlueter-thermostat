@@ -130,6 +130,7 @@ flowchart TB
 * (patricknitsch) Local control: the log says why a thermostat went offline, how long it was connected and when it last sent something
 * (patricknitsch) Local control: a command waits up to 40 s for the answer of the thermostat (before: 10 s), because its Wi-Fi can sleep for about 30 s; an answer that comes even later still updates the states
 * (patricknitsch) Live updates from the cloud (WD5, new option in the tab Main, on by default): changes made in the app show up within seconds, polling continues as before
+* (patricknitsch) Local control: a short interruption of the local connection no longer leads to a "Thermostat offline" warning, and a longer one leads to one message instead of two
 
 ### 0.13.1 (2026-12-31)
 * (patricknitsch) **Changed look:** the dashboard tile looks like the tiles of devices: symbol on a round plate, big value, name and status, tinted while the device is on. It arranges itself for 1×1, 2×½, 2×1, 1×2 and 2×2 instead of being squeezed, and can take the height of its content where the host offers it
