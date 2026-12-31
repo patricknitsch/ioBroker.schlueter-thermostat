@@ -125,6 +125,8 @@ flowchart TB
 	### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+* (patricknitsch) New read-only states from the cloud: `sensorType`, `openWindow` and `adaptiveMode`
+* (patricknitsch) New function "Flash the display" (`apply.flash.apply` and an icon in the Device Manager) to find a thermostat, via the cloud
 * (patricknitsch) Local control, relay: if the vendor gateway stops answering although its connection stays open, the adapter answers the thermostat itself on the same connection; before, the thermostat gave up after a while and was offline until it connected again
 * (patricknitsch) Local control, relay: a vendor gateway that does not react to a login no longer delays the thermostat (at most 3 s to connect and 3 s for the answer, then local; the next login is answered at once)
 * (patricknitsch) Local control: the log says why a thermostat went offline, how long it was connected and when it last sent something

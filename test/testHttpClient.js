@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { createHttpClient, HttpError } = require('../lib/http-client');
 const { OJClient } = require('../lib/oj-client');
+const { createApplyRouter } = require('../lib/apply-handlers');
 
 /**
  * Starts a loopback server that answers with the given handler.
@@ -149,5 +150,28 @@ describe('http-client', () => {
 		const data = await client.getGroupContents();
 		assert.deepEqual(data, { ErrorCode: 0, Groups: [] });
 		assert.equal(client.sessionId, 's2');
+	});
+
+	it('lets a thermostat flash through its apply button', async () => {
+		/** @type {any[]} */
+		const sent = [];
+		let errorCode = 0;
+		/** @type {typeof fetch} */
+		const fakeFetch = async (url, init) => {
+			if (String(url).includes('SignIn')) {
+				return new Response(JSON.stringify({ ErrorCode: 0, SessionId: 's1' }));
+			}
+			sent.push([String(url), JSON.parse(String(init?.body))]);
+			return new Response(JSON.stringify({ ErrorCode: errorCode }));
+		};
+		const log = { debug() {}, info() {}, warn() {}, error() {} };
+		const client = new OJClient({ log, username: 'u', password: 'p', apiKey: 'k', customerId: 1 });
+		client.http = createHttpClient({ fetch: fakeFetch });
+		const apply = createApplyRouter({ client, log });
+		await apply({ modeFolder: 'flash', serial: '1021410' });
+		assert.match(sent[0][0], /\/api\/Thermostat\/FlashThermostat\?sessionid=s1$/);
+		assert.deepEqual(sent[0][1], { APIKEY: 'k', CustomerId: 1, ThermostatID: '1021410', SecondFlash: 10 });
+		errorCode = 1;
+		await assert.rejects(apply({ modeFolder: 'flash', serial: '1021410' }), /FlashThermostat failed/);
 	});
 });

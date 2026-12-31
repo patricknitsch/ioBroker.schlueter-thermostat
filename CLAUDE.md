@@ -7,7 +7,7 @@ Guidelines for working on **ioBroker.schlueter-thermostat**, an ioBroker adapter
 | Path | Purpose |
 |---|---|
 | `main.js` | Adapter lifecycle (`onReady`, `onUnload`, `onStateChange`, `onMessage`), cloud polling with fallback backoff, apply routing |
-| `lib/oj-client.js` | OJ cloud client: OWD5 login / GroupContents / EnergyUsage, OCD5 UpdateThermostat, re-login on 401/403 |
+| `lib/oj-client.js` | OJ cloud client: OWD5 login / GroupContents / EnergyUsage, OCD5 UpdateThermostat / FlashThermostat, re-login on 401/403 |
 | `lib/cloud-push.js` | Live updates of the cloud (SignalR hub as server-sent events): connection with backoff, takes over measured values, asks for a poll on other changes |
 | `lib/http-client.js` | Small HTTP client on Node's built-in `fetch` with axios-like responses and errors (`err.response.status`) |
 | `lib/objects.js` | Object tree: groups, thermostat devices, channels, states, apply folders |
@@ -57,6 +57,7 @@ Guidelines for working on **ioBroker.schlueter-thermostat**, an ioBroker adapter
   - Writes are blocked while a thermostat is offline (cloud), unless it is connected locally.
 - **Polling:** the poll interval (min 10 s) doubles up to 1 h on errors or when all thermostats are offline, then falls back to 12:00/00:00. Every new cloud request must fit this strategy; never retry in tight loops.
 - **Live updates (`cloudPush`):** `CloudPush` connects to `<OWD5 host>/ocd5notification` and backs off up to 1 h. Pushed changes lead to one shared poll, at most every 10 s (`_pollSoon()`); the regular interval stays. Locally connected thermostats are ignored. Hub protocol and message fields are reported, **not yet confirmed on our live cloud account**.
+- **`FlashThermostat`, `SensorAppl`, `OpenWindow`, `AdaptiveMode`:** request and field names and the sensor numbers (1 room and floor, 3 floor, 4 room) are reported, **not yet confirmed on our live cloud account**. Whether `OpenWindow` is the setting or an open window detected right now is unknown.
 - **Secrets:** never log passwords, session ids or e-mail addresses. The password is in `encryptedNative`. A WG4 login contains the account e-mail: `describe()` names it "login" and never shows it. The gateway's private key lives in the instance data directory with mode `0600`. The vendor certificate pin is a public fingerprint, not a secret.
 - **Style:**
   - Match the surrounding code: tabs, single quotes, JSDoc on methods.

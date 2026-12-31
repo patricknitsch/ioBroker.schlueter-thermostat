@@ -100,6 +100,7 @@ Ist das Thermostat offline und nicht lokal verbunden, erscheint nur ein Hinweis.
 | <img src="../images/flight.svg" width="20"> | **Urlaub**: aktiv, Beginn und Ende (JJJJ-MM-TT) → *Anwenden*; die Temperatur ist die des Thermostats |
 | <img src="../images/calendar.svg" width="20"> | **Wochenplan**: eigene Seite mit einem Tab je Tag und den sechs Schaltpunkten (Zeit, Temperatur, aktiv). „OK“ schickt die Änderungen sofort ans Thermostat und meldet, ob es sie erhalten hat; ob es sie gespeichert hat, steht danach im Log. Nur mit lokaler Steuerung (WD5) |
 | <img src="../images/edit.svg" width="20"> | **Umbenennen** |
+| <img src="../images/bulb.svg" width="20"> | **Display blinken lassen** für 10 s, um das Thermostat zu finden (über die Cloud, nicht im Modus „Nur lokal“) |
 
 Die Werte landen wie bei jeder Oberfläche in `apply.<Modus>.*`, danach wird `apply.<Modus>.apply` gedrückt.
 
@@ -131,7 +132,7 @@ Hosts wie vis-2, devices oder admin bieten sie in ihrer Palette an; sie sieht au
 |---|---|
 | Kopf | Symbol, Name, Modus und Sollwert; Verbindung, Heizen, Urlaub als Symbole; getönt, solange geheizt wird, rot, wenn offline; Nummern von Thermostat und Gruppe und die Seriennummer im Tooltip des Namens |
 | Werte | Raum groß mit Trendpfeil und Min/Max von heute; Sollwert, Boden, Energie, Modus |
-| Funktionen | dieselben Symbole und Dialoge wie im Device Manager (siehe [Funktionen](#funktionen)); der aktive Modus ist hervorgehoben. Der **Wochenplan** zeigt einen Knopf je Tag und die sechs Schaltpunkte; „Senden“ schickt die Änderungen (lokale Steuerung, WD5; sonst nur Anzeige) |
+| Funktionen | dieselben Symbole und Dialoge wie im Device Manager (siehe [Funktionen](#funktionen)), ohne „Display blinken lassen“; der aktive Modus ist hervorgehoben. Der **Wochenplan** zeigt einen Knopf je Tag und die sechs Schaltpunkte; „Senden“ schickt die Änderungen (lokale Steuerung, WD5; sonst nur Anzeige) |
 | Details | dazu ein Regler für den Sollwert: − / +, dann **Manuell halten** |
 
 | Größe | Aufteilung |
@@ -170,6 +171,7 @@ Pro Thermostat: `groups.<Gruppe>.thermostats.<Thermostat>`
 | Bereich | Datenpunkte |
 | --- | --- |
 | Status | `online`, `unreachable` (Umkehrung von `online`), `heating`, `connection` (cloud / relay / local), `regulationMode`, `thermostatName`, `softwareVersion` |
+| Einstellungen (Cloud) | `sensorType` (1 Raum und Boden, 3 Boden, 4 Raum), `openWindow` (Fenster-Erkennung), `adaptiveMode` (adaptiver Modus) – nur Anzeige |
 | Temperaturen | `temperature.room`, `temperature.floor` |
 | Sollwerte | `setpoint.active`, `setpoint.manual`, `setpoint.comfort`, `setpoint.frostProtection` |
 | Endzeiten | `endTime.comfort`, `endTime.boost` (Ortszeit des Thermostats) |
@@ -190,6 +192,7 @@ Pro Thermostat: `groups.<Gruppe>.thermostats.<Thermostat>`
 | Boost | 8 | `apply.boost` | 35 °C, mit Dauer |
 | Eco | 9 | `apply.eco` | 20 °C |
 | Name | – | `apply.name` | – |
+| Display blinken lassen | – | `apply.flash` | 10 s, um ein Thermostat zu finden (nur Cloud) |
 | Wochenplan 🏠 | – | `apply.scheduleProgram` | je Schaltpunkt: `dayN.eventM.time` (HH:MM), `.temperature`, `.active` |
 
 🏠 **Wochenplan** – nur mit lokaler Steuerung (WD5, „Befehle lokal senden“ an). Die Datenpunkte sind mit dem Plan
@@ -325,8 +328,8 @@ eigenem DNS, kann dort „Cloud“ stehen, obwohl die Umleitung für das Thermos
 
 ### Gut zu wissen
 
-- **Lokal ausführbar:** Zeitplan, Manuell, Komfort, Boost, Eco, Urlaub, Wochenplan (WD5). Der Name geht immer über
-  die Cloud (im Modus „Nur lokal“ wird er abgelehnt).
+- **Lokal ausführbar:** Zeitplan, Manuell, Komfort, Boost, Eco, Urlaub, Wochenplan (WD5). Name und Blinken gehen immer über
+  die Cloud (im Modus „Nur lokal“ werden sie abgelehnt).
 - **Ein lokaler Befehl** kann bis zu 40 s dauern, wenn das WLAN des Thermostats schläft. Schlägt er fehl, geht er automatisch über die Cloud. Ausnahme: Der Wochenplan geht nur lokal.
 - **Energie im Modus „Nur lokal“** kommt nicht aus der Cloud, sondern wird aus Heizzeit × Heizlast geschätzt.
 - **Port 9513** (WG4: **9533**) muss frei und vom Thermostat erreichbar sein (Docker: Port freigeben, VLAN: Firewall).

@@ -120,7 +120,7 @@ describe('device manager details', () => {
 			const actions = dm.functions.list();
 			assert.deepEqual(
 				actions.map(a => a.id),
-				['manual', 'comfort', 'boost', 'followSchedule', 'eco', 'vacation', 'schedule', 'rename'],
+				['manual', 'comfort', 'boost', 'followSchedule', 'eco', 'vacation', 'schedule', 'rename', 'flash'],
 			);
 			for (const a of actions) {
 				assert.match(a.icon, /^data:image\/svg\+xml;base64,/);
@@ -198,6 +198,23 @@ describe('device manager details', () => {
 				[`${p}.apply.name.value`, 'Küche', true],
 				[`${p}.apply.name.apply`, true, false],
 			]);
+		});
+
+		it('shows the settings the cloud reports in the details', () => {
+			const { dm } = setup({});
+			const schema = v => dm._detailsSchema('258188', '1021410', v).items;
+			const items = schema({ sensorType: 3, openWindow: false, adaptiveMode: true });
+			assert.deepEqual(items.sensorType.data, { en: 'Floor', de: 'Boden' });
+			assert.equal(items.openWindow.data, '✗');
+			assert.equal(items.adaptiveMode.data, '✓');
+			assert.equal(schema({ sensorType: 7 }).sensorType.data, '7');
+			assert.equal(schema({}).sensorType, undefined);
+		});
+
+		it('lets the display flash without a dialog', async () => {
+			const { dm, writes } = setup(online);
+			assert.deepEqual(await run(dm, 'flash', {}), []);
+			assert.deepEqual(writes, [[`${p}.apply.flash.apply`, true, false]]);
 		});
 
 		it('sends nothing after cancel, or while offline and not connected locally', async () => {
