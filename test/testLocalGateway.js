@@ -748,7 +748,8 @@ describe('local manager: energy estimate', () => {
 		const dev = 'groups.1.thermostats.2';
 		m.registerThermostat('1021410', dev);
 		const realNow = Date.now;
-		let now = realNow();
+		// Noon: the simulated minutes must not run into the next day.
+		let now = new Date(2026, 0, 15, 12).getTime();
 		Date.now = () => now;
 		try {
 			await m._onState('1021410', { online: true });
