@@ -11,6 +11,7 @@
 
 import { IobWebComponent, defineWebComponent, getThemeCssVariables } from '@iobroker/web-components/element';
 import { svg } from '../lib/icons.js';
+import { TILE_STYLE, TileDetail, TileHistory, esc, num, renderTile } from './tile.js';
 
 const ADAPTER = 'schlueter-thermostat';
 const TAG = 'iob-schlueter-thermostat-card';
@@ -122,7 +123,7 @@ const T = {
 	energyCloud: { en: 'Energy (cloud)', de: 'Energie (Cloud)' },
 	estimatedToday: { en: 'Estimated today', de: 'Heute geschätzt' },
 	load: { en: 'Heating load', de: 'Heizlast' },
-	noInfo: { en: 'No information yet', de: 'Noch keine Informationen' },
+	holdNow: { en: 'Hold manually', de: 'Manuell halten' },
 };
 
 /** Regulation modes: number on the thermostat → text and icon */
@@ -181,64 +182,8 @@ const INFO_ROWS = [
 	{ state: 'energy.loadWatts', label: T.load, kind: 'watt', sub: true },
 ];
 
-const ICON_URL = new URL('../schlueter-thermostat.jpg', import.meta.url).href;
-
-const STYLE = `
-:host { display: block; width: 100%; height: 100%; }
-* { box-sizing: border-box; }
-.card {
-	container-type: size;
-	width: 100%; height: 100%;
-	display: flex; flex-direction: column;
-	overflow: hidden;
-	background: var(--iob-paper);
-	color: var(--iob-text);
-	font-family: var(--iob-font-family);
-	font-size: var(--iob-font-size);
-	border: 1px solid var(--iob-divider);
-	border-radius: calc(var(--iob-border-radius) * 2);
-}
-.header {
-	display: flex; align-items: center; gap: 8px;
-	padding: 6px 8px 6px 10px;
-	background: var(--iob-primary); color: var(--iob-primary-contrast);
-}
-.header.offline { background: #f44336; color: #fff; }
-.header img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: #fff; flex: none; }
-.title { flex: 1; min-width: 0; }
-.name { font-size: 1em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.id { font-weight: 400; opacity: .85; }
-.sub { font-size: .75em; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.status { display: flex; align-items: center; gap: 4px; flex: none; }
-.status .ico { display: inline-flex; align-items: center; padding: 2px; border-radius: 10px; background: rgba(255,255,255,.92); }
-.status svg { width: 14px; height: 14px; }
-.info-btn {
-	width: 26px; height: 26px; padding: 3px; flex: none; border: 0; border-radius: 50%;
-	background: transparent; color: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-}
-.info-btn:hover { background: rgba(255,255,255,.2); }
-.info-btn svg { width: 20px; height: 20px; }
-.values {
-	flex: 1; min-height: 0; overflow: auto; padding: 6px 10px;
-	display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 12px; align-content: start;
-}
-.value { display: flex; justify-content: space-between; gap: 6px; padding: 2px 0; font-size: 12px; opacity: .7; white-space: nowrap; }
-.value .label { overflow: hidden; text-overflow: ellipsis; }
-.actions { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px 6px; border-top: 1px solid var(--iob-divider); }
-.action {
-	width: 34px; height: 34px; padding: 6px; border: 0; border-radius: 50%;
-	background: transparent; cursor: pointer;
-	display: inline-flex; align-items: center; justify-content: center;
-}
-.action:hover { background: var(--iob-divider); }
-.action.active { background: rgba(76,175,80,.18); }
-.action svg { width: 22px; height: 22px; }
-.action.busy { animation: pulse 1s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: .5; } }
-button:disabled { cursor: default; opacity: .4; }
-.empty { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--iob-text-secondary); padding: 12px; text-align: center; }
-.edit button { pointer-events: none; }
-`;
+/** States that can be the big value of the tile; the first one is the default */
+const MAIN_STATES = ['temperature.room', 'temperature.floor', 'setpoint.active'];
 
 /** Styles of the info dialog: its element is moved into the dialog of the host, outside the card */
 const INFO_STYLE = `
@@ -300,33 +245,6 @@ input:disabled { opacity: .6; }
  */
 
 /**
- * @param {unknown} value text
- * @returns {string} HTML-escaped text
- */
-function esc(value) {
-	return String(value ?? '').replace(
-		/[&<>"']/g,
-		c =>
-			/** @type {Record<string, string>} */ ({
-				'&': '&amp;',
-				'<': '&lt;',
-				'>': '&gt;',
-				'"': '&quot;',
-				"'": '&#39;',
-			})[c],
-	);
-}
-
-/**
- * @param {unknown} value number or anything
- * @returns {number | null} finite number or null
- */
-function num(value) {
-	const n = typeof value === 'number' ? value : value === null || value === '' ? NaN : Number(value);
-	return Number.isFinite(n) ? n : null;
-}
-
-/**
  * @param {unknown} value number of the dialog
  * @param {number} min minimum
  * @param {number} max maximum
@@ -368,10 +286,16 @@ class ThermostatCard extends IobWebComponent {
 	/** @type {ReturnType<typeof setTimeout> | undefined} */
 	#busyTimer;
 
+	/** History shown on the tile */
+	#history = new TileHistory(() => this.render());
+
+	/** @type {TileDetail | null} the detail dialog while it is open */
+	#detail = null;
+
 	constructor() {
 		super();
 		const root = this.attachShadow({ mode: 'open' });
-		root.innerHTML = `<style>${STYLE}</style><div class="card"></div>`;
+		root.innerHTML = `<style>${TILE_STYLE}</style><div class="card"></div>`;
 		root.addEventListener('click', e => this.#onClick(/** @type {Event} */ (e)));
 	}
 
@@ -379,6 +303,7 @@ class ThermostatCard extends IobWebComponent {
 		super.disconnectedCallback();
 		clearTimeout(this.#busyTimer);
 		this.#busy = '';
+		this.#history.stop();
 	}
 
 	/** @returns {string} instance of the settings, `schlueter-thermostat.0` if none */
@@ -398,7 +323,7 @@ class ThermostatCard extends IobWebComponent {
 	 */
 	getStateIds(settings) {
 		const base = String(settings.thermostat || '') || this.#autoBase;
-		return base ? STATES.map(s => `${base}.${s}`) : [];
+		return base ? [...STATES.map(s => `${base}.${s}`), String(settings.history || '')] : [];
 	}
 
 	/**
@@ -408,6 +333,50 @@ class ThermostatCard extends IobWebComponent {
 	getObjectIds(settings) {
 		const base = String(settings.thermostat || '') || this.#autoBase;
 		return base ? [base, groupOf(base)] : [];
+	}
+
+	/** @returns {string} state chosen in the settings for the history instead of the main value */
+	get #historyState() {
+		return String(this.settings.history || '');
+	}
+
+	/** @returns {number} period of the history on the tile in hours, 0: none */
+	get #hours() {
+		return num(this.settings.chartHours) ?? 24;
+	}
+
+	/**
+	 * Loads the history of the tile
+	 *
+	 * @param {string} state state of the main value, relative to the device
+	 */
+	#loadHistory(state) {
+		if (this.#base) {
+			this.#history.show(this.socket, this.#historyState || `${this.#base}.${state}`, this.#hours);
+		} else if (this.#hours > 0) {
+			this.#history.sample();
+		} else {
+			this.#history.stop();
+		}
+	}
+
+	/** @returns {import('./tile.js').DetailRow[]} the state chosen for the history as a row of the detail dialog */
+	#historyRow() {
+		const id = this.#historyState;
+		if (!id) {
+			return [];
+		}
+		const common = /** @type {any} */ (this.objects[id]?.common);
+		const unit = String(common?.unit || '');
+		const n = num(this.states[id]?.val);
+		return [
+			{
+				id,
+				label: this.text(common?.name) || id,
+				value: n === null ? '–' : `${n.toLocaleString(this.systemLang, { maximumFractionDigits: 1 })} ${unit}`,
+				unit,
+			},
+		];
 	}
 
 	/** Without a chosen thermostat, take the first one of the instance */
@@ -501,41 +470,75 @@ class ThermostatCard extends IobWebComponent {
 			return;
 		}
 		const online = this.#val('online') !== false;
-		const deviceName = this.text(/** @type {any} */ (this.objects[base]?.common?.name));
-		const name = String(this.#val('thermostatName') || deviceName || 'Thermostat');
-		const group = base ? this.text(/** @type {any} */ (this.objects[groupOf(base)]?.common?.name)) : 'Ground floor';
+		const name = this.#name();
 		// the numbers of the cloud as the device object has them; the object id only as fallback
-		const native = /** @type {Record<string, unknown>} */ (this.objects[base]?.native || {});
-		const ids = base ? idsOf(base) : { groupId: '101254', thermostatId: '258188' };
-		const thermostatId = String(native.thermostatId ?? ids.thermostatId);
-		const groupId = String(native.groupId ?? ids.groupId);
-		const serial = native.serialNumber ? String(native.serialNumber) : base ? '' : '1013W220';
+		const group = base ? this.text(/** @type {any} */ (this.objects[groupOf(base)]?.common?.name)) : 'Ground floor';
+		const { thermostatId, groupId, serial } = this.#numbers();
 		const tooltip = [
+			name,
 			`${this.text(T.thermostat)}: ${thermostatId}`,
-			`${this.text(T.group)}: ${groupId}`,
+			`${this.text(T.group)}: ${group ? `${group} (${groupId})` : groupId}`,
 			serial ? `${this.text(T.serial)}: ${serial}` : '',
 		]
 			.filter(Boolean)
 			.join('\n');
-
-		card.className = `card${this.editMode ? ' edit' : ''}`;
-		card.innerHTML = `
-			<div class="header${online ? '' : ' offline'}">
-				<img src="${ICON_URL}" alt="">
-				<div class="title">
-					<div class="name" title="${esc(`${name}\n${tooltip}`)}">${esc(name)}${thermostatId ? ` <span class="id">(${esc(thermostatId)})</span>` : ''}</div>
-					<div class="sub" title="${esc(tooltip)}">${esc(group || this.text(T.group))}${groupId ? ` (${esc(groupId)})` : ''}${serial ? ` · ${esc(this.text(T.serialShort))} ${esc(serial)}` : ''}</div>
-				</div>
-				<div class="status">${this.#statusIcons(online)}</div>
-				<button class="info-btn" data-info="1" title="${esc(this.text(T.moreInfo))}">${this.#infoIcon()}</button>
-			</div>
-			<div class="values">${this.#values()}</div>
-			${this.#actions()}`;
+		const main = this.#main();
+		this.#loadHistory(main);
+		const tile = renderTile({
+			state: !online ? 'offline' : this.#val('heating') === true ? 'on' : 'off',
+			edit: this.editMode,
+			icon: svg('thermometer', 'currentColor'),
+			name,
+			tooltip,
+			status: this.#status(),
+			main: { value: this.#temp(this.#val(main)), unit: '°C' },
+			badges: this.#statusIcons(online),
+			actions: this.#actions(),
+			values: this.#values().map(r => ({ ...r, shown: r.state === main })),
+			history: this.#history,
+			trend: !this.#historyState,
+			historyUnit: this.#historyRow()[0]?.unit,
+			lang: this.systemLang,
+			info: this.text(T.moreInfo),
+		});
+		card.className = tile.className;
+		card.innerHTML = tile.html;
+		this.#detail?.update();
 	}
 
-	/** @returns {string} SVG of the info button (the Material "info" icon) */
-	#infoIcon() {
-		return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>';
+	/** @returns {string} name of the thermostat */
+	#name() {
+		const deviceName = this.text(/** @type {any} */ (this.objects[this.#base]?.common?.name));
+		return String(this.#val('thermostatName') || deviceName || this.text(T.thermostat));
+	}
+
+	/** @returns {{thermostatId: string, groupId: string, serial: string}} numbers of the thermostat and its group */
+	#numbers() {
+		const base = this.#base;
+		const native = /** @type {Record<string, unknown>} */ (this.objects[base]?.native || {});
+		const ids = base ? idsOf(base) : { groupId: '101254', thermostatId: '258188' };
+		return {
+			thermostatId: String(native.thermostatId ?? ids.thermostatId),
+			groupId: String(native.groupId ?? ids.groupId),
+			serial: native.serialNumber ? String(native.serialNumber) : base ? '' : '1013W220',
+		};
+	}
+
+	/** @returns {string} state of the big value */
+	#main() {
+		const main = String(this.settings.main || '');
+		return MAIN_STATES.includes(main) ? main : MAIN_STATES[0];
+	}
+
+	/** @returns {string} mode and setpoint, or that the thermostat is offline */
+	#status() {
+		if (this.#val('online') === false) {
+			return this.text(T.offline);
+		}
+		const mode = this.text(
+			MODES[/** @type {keyof typeof MODES} */ (num(this.#val('regulationMode')) ?? 0)]?.text || T.unknown,
+		);
+		return `${mode} · ${this.#temp(this.#val('setpoint.active'))}°`;
 	}
 
 	/**
@@ -559,39 +562,46 @@ class ThermostatCard extends IobWebComponent {
 		return icons.join('');
 	}
 
-	/** @returns {string} the values of the card: small, dimmed rows */
+	/** @returns {{state: string, label: string, value: string, unit?: string, decimals?: number}[]} the values of the card */
 	#values() {
-		const mode = num(this.#val('regulationMode'));
-		const modeInfo = mode !== null ? MODES[/** @type {keyof typeof MODES} */ (mode)] : undefined;
+		const mode = MODES[/** @type {keyof typeof MODES} */ (num(this.#val('regulationMode')) ?? 0)];
 		const energy = this.#energy();
+		const temp = (/** @type {string} */ state, /** @type {{en: string, de: string}} */ label) => ({
+			state,
+			label: this.text(label),
+			value: `${this.#temp(this.#val(state))} °C`,
+			unit: '°C',
+		});
+		/** @type {{state: string, label: string, value: string, unit?: string, decimals?: number}[]} */
 		const rows = [
-			[T.room, `${this.#temp(this.#val('temperature.room'))} °C`],
-			[T.floor, `${this.#temp(this.#val('temperature.floor'))} °C`],
-			[T.setpoint, `${this.#temp(this.#val('setpoint.active'))} °C`],
-			[T.mode, this.text(modeInfo?.text || T.unknown)],
+			temp('temperature.room', T.room),
+			temp('setpoint.active', T.setpoint),
+			temp('temperature.floor', T.floor),
 		];
 		if (energy !== null) {
-			rows.push([T.energy, `${energy.toLocaleString(this.systemLang, { maximumFractionDigits: 2 })} kWh`]);
+			rows.push({
+				state: 'energy.value0',
+				label: this.text(T.energy),
+				value: `${energy.toLocaleString(this.systemLang, { maximumFractionDigits: 2 })} kWh`,
+				unit: 'kWh',
+				decimals: 2,
+			});
 		}
-		return rows
-			.map(
-				([label, value]) =>
-					`<div class="value"><span class="label">${esc(this.text(/** @type {{en: string, de: string}} */ (label)))}</span><span>${esc(value)}</span></div>`,
-			)
-			.join('');
+		rows.push({ state: '', label: this.text(T.mode), value: this.text(mode?.text || T.unknown) });
+		return rows;
 	}
 
-	/** @returns {string} one icon per function; the icon of the active mode is green */
+	/** @returns {string} one icon per function; the active mode is highlighted */
 	#actions() {
 		const writable = this.#writable();
 		const offline = !writable && this.#base && !this.editMode && this.socket;
 		const mode = num(this.#val('regulationMode'));
-		return `<div class="actions">${ACTIONS.map(a => {
+		return ACTIONS.map(a => {
 			const active = a.mode !== undefined && a.mode === mode;
 			const label = active ? `${this.text(a.label)} (${this.text(T.activeSuffix)})` : this.text(a.label);
 			const title = offline ? `${label} – ${this.text(T.readOnly)}` : label;
-			return `<button class="action${active ? ' active' : ''}${this.#busy === a.action ? ' busy' : ''}" data-action="${a.action}" title="${esc(title)}" ${writable || this.editMode ? '' : 'disabled'}>${svg(a.icon, active ? 'ok' : 'info')}</button>`;
-		}).join('')}</div>`;
+			return `<button class="action${active ? ' active' : ''}${this.#busy === a.action ? ' busy' : ''}" data-action="${a.action}" data-label="${esc(this.text(a.label))}" title="${esc(title)}" ${writable || this.editMode ? '' : 'disabled'}>${svg(a.icon, 'currentColor')}</button>`;
+		}).join('');
 	}
 
 	/** @param {Event} e click somewhere in the card */
@@ -600,10 +610,11 @@ class ThermostatCard extends IobWebComponent {
 			return;
 		}
 		const target = /** @type {HTMLElement} */ (e.target).closest('button');
-		if (!target || target.hasAttribute('disabled')) {
+		if (target?.hasAttribute('disabled')) {
 			return;
 		}
-		if (target.dataset.info) {
+		// the whole tile opens the details, as in devices
+		if (!target || target.dataset.info) {
 			// read-only: also while the thermostat is offline
 			this.#showInfo().catch(err => console.warn(`<${TAG}>: ${err}`));
 			return;
@@ -645,7 +656,7 @@ class ThermostatCard extends IobWebComponent {
 		}
 	}
 
-	/** Info dialog as the Device Manager details: points bold, their details small and dimmed */
+	/** Details as in devices: setpoint, functions, values, history; below them the information about the thermostat */
 	async #showInfo() {
 		const base = this.#base;
 		if (!base || !this.socket) {
@@ -678,16 +689,47 @@ class ThermostatCard extends IobWebComponent {
 			}
 		}
 		const html = blocks.map(b => `<div class="block">${b}</div>`).join('');
-		const element = this.#themed();
-		element.attachShadow({
-			mode: 'open',
-		}).innerHTML = `<style>${INFO_STYLE}</style>${html ? `<div class="blocks">${html}</div>` : `<div class="empty">${esc(this.text(T.noInfo))}</div>`}`;
-		const name = String(
-			this.#val('thermostatName') ||
-				this.text(/** @type {any} */ (this.objects[base]?.common?.name)) ||
-				ids.thermostatId,
+		const main = this.#main();
+		this.#detail = new TileDetail(
+			this.#themed(),
+			() => ({
+				status: this.#status(),
+				actions: this.#actions(),
+				rows: [
+					...this.#historyRow(),
+					...this.#values().map(r => ({ ...r, id: r.state ? `${base}.${r.state}` : undefined })),
+				],
+				dial: {
+					label: this.text(T.setpoint),
+					value: num(this.#val('setpoint.active')) ?? 21,
+					min: 5,
+					max: 35,
+					step: 0.5,
+					hold: this.text(T.holdNow),
+					disabled: !this.#writable(),
+				},
+			}),
+			{
+				socket: this.socket,
+				lang: this.systemLang,
+				text: text => this.text(text),
+				onAction: action => this.#run(this.#onAction(action)),
+				onHold: setpoint => this.#run(this.#apply('manual', { setpoint })),
+			},
+			{
+				info: html ? `<div class="blocks">${html}</div>` : '',
+				infoStyle: INFO_STYLE,
+				historyId: this.#historyState || `${base}.${main}`,
+				hours: this.#hours,
+			},
 		);
-		await this.openDialog({ title: name, element, width: 560 });
+		await this.openDialog({ title: this.#name(), element: this.#detail.element, width: 560 });
+		this.#detail = null;
+	}
+
+	/** @param {Promise<unknown>} action command that runs on its own; an error goes to the console */
+	#run(action) {
+		action.catch(err => console.warn(`<${TAG}>: ${err}`));
 	}
 
 	/** @returns {HTMLElement} element of a dialog that takes the theme along: it leaves the card */

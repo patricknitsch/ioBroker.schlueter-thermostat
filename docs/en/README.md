@@ -124,18 +124,33 @@ setpoints, vacation begin and end, estimated energy today and heating load (loca
 ## 🧩 Web component
 
 The adapter brings the web component **Thermostat** (`<iob-schlueter-thermostat-card>`, [ioBroker web-components](https://github.com/ioBroker/web-components)).
-Hosts such as vis-2, devices or admin offer it in their palette; it looks like the small Device Manager card.
+Hosts such as vis-2, devices or admin offer it in their palette; it looks like the tiles of devices.
 
 | Part | Content |
 |---|---|
-| Header | name (thermostat no.), group (group no.), serial number; connection, heating, vacation as icons; red when offline; ⓘ opens the info list as in the Device Manager |
-| Values | room, floor, setpoint, mode, energy as small rows |
-| Functions | the same icons and dialogs as in the Device Manager (see [Functions](#functions)); the icon of the active mode is green. The **weekly schedule** shows a button per day and the six events; "Send" sends the changes (local control, WD5; otherwise read-only) |
+| Header | symbol, name, mode and setpoint; connection, heating, vacation as icons; tinted while heating, red when offline; numbers of thermostat and group and the serial number in the tooltip of the name |
+| Values | room as the big value with a trend arrow and the min/max of today; setpoint, floor, energy, mode |
+| Functions | the same icons and dialogs as in the Device Manager (see [Functions](#functions)); the active mode is highlighted. The **weekly schedule** shows a button per day and the six events; "Send" sends the changes (local control, WD5; otherwise read-only) |
+| Details | also a dial for the setpoint: − / +, then **Hold manually** |
+
+| Size | Layout |
+|---|---|
+| 1×1 | symbol, status icons, big value, name, status; the history as a pale line behind them |
+| 2×½ | all in one line |
+| 2×1 | also the values and functions |
+| 1×2, 2×2 | also a chart with axes (without a history the values get the room) |
+| Height by content | in hosts that support `autoHeight` |
+
+A click on the tile opens the details: functions, all values and the history of every number (1 h to 7 days, with paging), below them the device information.
+The history comes from the default history adapter of ioBroker (system settings). If it does not record the state, there is no line.
 
 | Setting | Meaning |
 |---|---|
 | Instance | adapter instance (empty: `schlueter-thermostat.0`) |
 | Thermostat | thermostat of the instance (empty: the first one) |
+| Big value | value of the tile (automatic: room temperature) |
+| History on the tile | off, 6, 12, 24 h, 3 or 7 days (default 24 h) |
+| Other state for the history | empty: the big value |
 
 Commands go through the same `apply.<mode>.*` states as all other UIs. While a thermostat is offline in the cloud
 (and not connected locally) the controls are disabled; in the editor of a host the card writes nothing.

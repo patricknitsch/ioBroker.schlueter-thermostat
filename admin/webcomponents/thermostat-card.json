@@ -2,32 +2,150 @@
 	"$schema": "https://raw.githubusercontent.com/ioBroker/web-components/main/schemas/manifest.json",
 	"manifestVersion": 1,
 	"tag": "iob-schlueter-thermostat-card",
-	"name": { "en": "Thermostat", "de": "Thermostat" },
+	"name": {
+		"en": "Thermostat",
+		"de": "Thermostat"
+	},
 	"description": {
-		"en": "Schlüter DITRA-HEAT thermostat: temperatures, status and controls, like the Device Manager card",
-		"de": "Schlüter DITRA-HEAT Thermostat: Temperaturen, Status und Steuerung wie in der Device-Manager-Karte"
+		"en": "Schlüter DITRA-HEAT thermostat: temperatures, status and controls and history",
+		"de": "Schlüter DITRA-HEAT Thermostat: Temperaturen, Status und Steuerung und Verlauf"
 	},
 	"icon": "thermostat-card.svg",
 	"module": "thermostat-card.js",
-	"size": { "width": 360, "height": 220 },
+	"size": {
+		"width": 330,
+		"height": 160,
+		"autoHeight": true
+	},
 	"settings": {
 		"type": "panel",
 		"items": {
 			"instance": {
 				"type": "instance",
 				"adapter": "schlueter-thermostat",
-				"label": { "en": "Instance", "de": "Instanz" }
+				"label": {
+					"en": "Instance",
+					"de": "Instanz"
+				}
 			},
 			"thermostat": {
 				"type": "selectSendTo",
 				"command": "getThermostats",
 				"instance": "${data.instance}",
-				"alsoDependsOn": ["instance"],
-				"label": { "en": "Thermostat", "de": "Thermostat" },
+				"alsoDependsOn": [
+					"instance"
+				],
+				"label": {
+					"en": "Thermostat",
+					"de": "Thermostat"
+				},
 				"help": {
 					"en": "Empty: the first thermostat of the instance",
 					"de": "Leer: das erste Thermostat der Instanz"
 				}
+			},
+			"main": {
+				"type": "select",
+				"label": {
+					"en": "Big value",
+					"de": "Großer Wert"
+				},
+				"default": "",
+				"options": [
+					{
+						"value": "",
+						"label": {
+							"en": "Automatic",
+							"de": "Automatisch"
+						}
+					},
+					{
+						"value": "temperature.room",
+						"label": {
+							"en": "Room temperature",
+							"de": "Raumtemperatur"
+						}
+					},
+					{
+						"value": "temperature.floor",
+						"label": {
+							"en": "Floor temperature",
+							"de": "Bodentemperatur"
+						}
+					},
+					{
+						"value": "setpoint.active",
+						"label": {
+							"en": "Setpoint",
+							"de": "Sollwert"
+						}
+					}
+				]
+			},
+			"chartHours": {
+				"type": "select",
+				"label": {
+					"en": "History on the tile",
+					"de": "Verlauf auf der Kachel"
+				},
+				"default": "24",
+				"options": [
+					{
+						"value": "0",
+						"label": {
+							"en": "Off",
+							"de": "Aus"
+						}
+					},
+					{
+						"value": "6",
+						"label": {
+							"en": "6 h",
+							"de": "6 h"
+						}
+					},
+					{
+						"value": "12",
+						"label": {
+							"en": "12 h",
+							"de": "12 h"
+						}
+					},
+					{
+						"value": "24",
+						"label": {
+							"en": "24 h",
+							"de": "24 h"
+						}
+					},
+					{
+						"value": "72",
+						"label": {
+							"en": "3 days",
+							"de": "3 Tage"
+						}
+					},
+					{
+						"value": "168",
+						"label": {
+							"en": "7 days",
+							"de": "7 Tage"
+						}
+					}
+				]
+			},
+			"history": {
+				"type": "objectId",
+				"types": "state",
+				"label": {
+					"en": "Other state for the history",
+					"de": "Anderer Datenpunkt für den Verlauf"
+				},
+				"help": {
+					"en": "Empty: the big value",
+					"de": "Leer: der große Wert"
+				},
+				"hidden": "data.chartHours === '0'"
 			}
 		}
 	}
