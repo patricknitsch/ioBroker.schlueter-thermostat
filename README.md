@@ -124,7 +124,7 @@ flowchart TB
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.13.1 (2026-12-31)
 * (patricknitsch) **Changed look:** the dashboard tile looks like the tiles of devices: symbol on a round plate, big value, name and status, tinted while the device is on. It arranges itself for 1×1, 2×½, 2×1, 1×2 and 2×2 instead of being squeezed, and can take the height of its content where the host offers it
 * (patricknitsch) Dashboard tile: history of the last hours on the tile, with minimum and maximum of today and a trend arrow; a click on the tile opens the details with all functions and the history of every value (1 h to 7 days). Period, big value and another state for the history are chosen in the settings
 * (patricknitsch) Dashboard tile: the setpoint can be changed on a dial in the details; it is held manually after a tap on the button
@@ -149,9 +149,6 @@ flowchart TB
 * (patricknitsch) Settings `apiKey` and `localUpstreamPin` renamed to `appKey` and `localUpstreamFingerprint` (values are public, not secrets); existing values are migrated automatically on the first start
 * (patricknitsch) Removed the "in testing" notes of local control from the settings, the log and the documentation
 * (patricknitsch) Cloud requests use the built-in `fetch` of Node.js instead of axios (one dependency less). Behind a proxy, set `NODE_USE_ENV_PROXY=1` in addition to `HTTPS_PROXY` (Node.js 22.21+ / 24+); the adapter warns if it is missing
-
-### 0.10.2 (2026-12-10)
-* (patricknitsch) New state `unreachable` (role `indicator.maintenance.unreach`) for vis and iot, the inverse of `online`
 
 **Older changelog entries can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).**
 
