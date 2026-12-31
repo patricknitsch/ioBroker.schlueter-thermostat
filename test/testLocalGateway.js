@@ -1347,6 +1347,14 @@ describe('local gateway: WD5 vacation', () => {
 		assert.equal(kept(comfort, 3, 2, 1), 7);
 		assert.equal(kept(comfort, 3, 2, 2), 7);
 
+		// frost protection: only the mode (and the time) change
+		const time = new Date(Date.UTC(2027, 0, 1));
+		const frost = W.changedState(base, { mode: W.MODE_FROST }, time);
+		assert.equal(W.decodeState(Message.parse(encodeField(W.FIELD_STATE, frost)))?.regulationMode, 6);
+		assert.deepEqual(
+			W.changedState(frost, { mode: W.MODE_ECO }, time),
+			W.changedState(base, { mode: W.MODE_ECO }, time),
+		);
 		const boost = W.changedState(base, { mode: W.MODE_BOOST, end });
 		assert.equal(W.decodeState(Message.parse(encodeField(9, boost))).boostEnd, '2027-01-02T13:45:30');
 		assert.equal(kept(boost, 6, 1), 7);
@@ -1877,6 +1885,12 @@ describe('local manager: WD5 weekly schedule', () => {
 		assert.equal(sent.length, 2);
 		await m.stop();
 		assert.equal(m.readbacks.size, 0);
+	});
+
+	it('sends frost protection as a mode of its own', async () => {
+		const { m, sent } = setup();
+		assert.equal(await m.apply('frostProtection', '1021410', dev), true);
+		assert.deepEqual(sent, [{ serial: '1021410', change: { mode: 6 } }]);
 	});
 
 	it('refuses invalid times and active events out of order', async () => {

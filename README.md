@@ -125,6 +125,7 @@ flowchart TB
 	### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+* (patricknitsch) New function frost protection (5 °C): `apply.frostProtection.apply` and an icon in the Device Manager and on the dashboard tile; before, it could only be set on the thermostat
 * (patricknitsch) New read-only states from the cloud: `sensorType`, `openWindow` and `adaptiveMode`
 * (patricknitsch) New function "Flash the display" (`apply.flash.apply` and an icon in the Device Manager) to find a thermostat, via the cloud
 * (patricknitsch) Local control, relay: if the vendor gateway stops answering although its connection stays open, the adapter answers the thermostat itself on the same connection; before, the thermostat gave up after a while and was offline until it connected again

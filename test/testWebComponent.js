@@ -233,7 +233,7 @@ describe('web component: element', function () {
 		const actions = [...el.shadowRoot.querySelectorAll('.action')];
 		assert.deepEqual(
 			actions.map(a => a.dataset.action),
-			['manual', 'comfort', 'boost', 'schedule', 'eco', 'vacation', 'weekly', 'name'],
+			['manual', 'comfort', 'boost', 'schedule', 'eco', 'frostProtection', 'vacation', 'weekly', 'name'],
 		);
 		const active = actions.filter(a => a.classList.contains('active'));
 		assert.deepEqual(
@@ -244,11 +244,22 @@ describe('web component: element', function () {
 		el.remove();
 	});
 
-	it('marks no function as active in a mode without its own function (frost protection)', async () => {
+	it('marks frost protection as active, and switches to it only after a confirmation', async () => {
 		const el = await mount(mockSocket({ ...sample, regulationMode: 6 }));
-		assert.equal(el.shadowRoot.querySelectorAll('.action.active').length, 0);
+		assert.equal(el.shadowRoot.querySelector('.action.active').dataset.action, 'frostProtection');
 		assert.match(el.shadowRoot.querySelector('.values').textContent, /Frostschutz/);
 		el.remove();
+
+		const socket = mockSocket(sample);
+		const other = await mount(socket);
+		other.dialogs = answer(null);
+		await press(other, 'frostProtection');
+		assert.deepEqual(socket.writes, []);
+		other.dialogs = answer({});
+		await press(other, 'frostProtection');
+		assert.equal(socket.writes.length, 1);
+		assert.equal(socket.writes[0][0], 'apply.frostProtection.apply');
+		other.remove();
 	});
 
 	it('switches to schedule or eco only after a confirmation', async () => {

@@ -101,6 +101,10 @@ const T = {
 	period: { en: 'Period', de: 'Zeitraum' },
 	nameOf: { en: 'Name of the thermostat', de: 'Name des Thermostats' },
 	confirmSchedule: { en: 'Follow the weekly schedule?', de: 'Dem Wochenplan folgen?' },
+	confirmFrost: {
+		en: 'Switch to frost protection (5 °C)? It stays on until you choose another mode.',
+		de: 'Frostschutz (5 °C) einschalten? Er bleibt an, bis du einen anderen Modus wählst.',
+	},
 	confirmEco: { en: 'Switch to eco (20 °C)?', de: 'Eco-Modus (20 °C) einschalten?' },
 	time: { en: 'Time', de: 'Zeit' },
 	temperature: { en: 'Temp. °C', de: 'Temp. °C' },
@@ -149,6 +153,7 @@ const ACTIONS = [
 	{ action: 'boost', icon: 'rocket', label: T.boost, mode: 8 },
 	{ action: 'schedule', icon: 'schedule', label: T.scheduleMode, mode: 1 },
 	{ action: 'eco', icon: 'eco', label: T.eco, mode: 9 },
+	{ action: 'frostProtection', icon: 'frost', label: T.frost, mode: 6 },
 	{ action: 'vacation', icon: 'flight', label: T.vacation, mode: 4 },
 	{ action: 'weekly', icon: 'calendar', label: T.weekly },
 	{ action: 'name', icon: 'edit', label: T.rename },
@@ -910,6 +915,8 @@ class ThermostatCard extends IobWebComponent {
 				return (await this.#confirm(T.scheduleMode, T.confirmSchedule, T.apply)) && this.#apply(action, {});
 			case 'eco':
 				return (await this.#confirm(T.eco, T.confirmEco, T.apply)) && this.#apply(action, {});
+			case 'frostProtection':
+				return (await this.#confirm(T.frost, T.confirmFrost, T.apply)) && this.#apply(action, {});
 			case 'vacation': {
 				const keys = ['enabled', 'begin', 'end'];
 				const v = await this.#read(keys.flatMap(k => [`apply.vacation.${k}`, `vacation.${k}`]));

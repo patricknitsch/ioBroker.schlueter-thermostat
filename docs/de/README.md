@@ -97,6 +97,7 @@ Ist das Thermostat offline und nicht lokal verbunden, erscheint nur ein Hinweis.
 | <img src="../images/rocket.svg" width="20"> | **Boost**: volle Heizleistung (35 °C) für eine Dauer → *Start* |
 | <img src="../images/schedule.svg" width="20"> | **Zeitplan-Modus**: nach Rückfrage dem Wochenplan folgen |
 | <img src="../images/eco.svg" width="20"> | **Eco**: nach Rückfrage Eco-Modus (20 °C) |
+| <img src="../images/frost.svg" width="20"> | **Frostschutz** (5 °C) nach Rückfrage; bleibt an, bis du einen anderen Modus wählst |
 | <img src="../images/flight.svg" width="20"> | **Urlaub**: aktiv, Beginn und Ende (JJJJ-MM-TT) → *Anwenden*; die Temperatur ist die des Thermostats |
 | <img src="../images/calendar.svg" width="20"> | **Wochenplan**: eigene Seite mit einem Tab je Tag und den sechs Schaltpunkten (Zeit, Temperatur, aktiv). „OK“ schickt die Änderungen sofort ans Thermostat und meldet, ob es sie erhalten hat; ob es sie gespeichert hat, steht danach im Log. Nur mit lokaler Steuerung (WD5) |
 | <img src="../images/edit.svg" width="20"> | **Umbenennen** |
@@ -188,7 +189,7 @@ Pro Thermostat: `groups.<Gruppe>.thermostats.<Thermostat>`
 | Komfort | 2 | `apply.comfort` | einstellbar, mit Dauer |
 | Manuell | 3 | `apply.manual` | einstellbar |
 | Urlaub | 4 | `apply.vacation` | 5 °C (fest im Gerät) |
-| Frostschutz | 6 | – (am Gerät) | 5 °C |
+| Frostschutz | 6 | `apply.frostProtection` | 5 °C |
 | Boost | 8 | `apply.boost` | 35 °C, mit Dauer |
 | Eco | 9 | `apply.eco` | 20 °C |
 | Name | – | `apply.name` | – |
@@ -328,7 +329,7 @@ eigenem DNS, kann dort „Cloud“ stehen, obwohl die Umleitung für das Thermos
 
 ### Gut zu wissen
 
-- **Lokal ausführbar:** Zeitplan, Manuell, Komfort, Boost, Eco, Urlaub, Wochenplan (WD5). Name und Blinken gehen immer über
+- **Lokal ausführbar:** Zeitplan, Manuell, Komfort, Boost, Eco, Frostschutz (noch nicht an einem echten Thermostat bestätigt), Urlaub, Wochenplan (WD5). Name und Blinken gehen immer über
   die Cloud (im Modus „Nur lokal“ werden sie abgelehnt).
 - **Ein lokaler Befehl** kann bis zu 40 s dauern, wenn das WLAN des Thermostats schläft. Schlägt er fehl, geht er automatisch über die Cloud. Ausnahme: Der Wochenplan geht nur lokal.
 - **Energie im Modus „Nur lokal“** kommt nicht aus der Cloud, sondern wird aus Heizzeit × Heizlast geschätzt.
