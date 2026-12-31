@@ -98,7 +98,7 @@ in the tooltip); after a mode change the card reloads as soon as the thermostat 
 | <img src="../images/schedule.svg" width="20"> | **Schedule mode**: follow the weekly schedule, after a question |
 | <img src="../images/eco.svg" width="20"> | **Eco**: eco mode (20 °C), after a question |
 | <img src="../images/flight.svg" width="20"> | **Vacation**: active, begin and end (YYYY-MM-DD) → *Apply*; the temperature is the thermostat's |
-| <img src="../images/calendar.svg" width="20"> | **Weekly schedule**: page of its own with a tab per day and the six events (time, temperature, active). "OK" sends the changes to the thermostat at once and reports whether it took them. Only with local control (WD5) |
+| <img src="../images/calendar.svg" width="20"> | **Weekly schedule**: page of its own with a tab per day and the six events (time, temperature, active). "OK" sends the changes to the thermostat at once and reports whether it received them; the check whether it kept them follows in the log. Only with local control (WD5) |
 | <img src="../images/edit.svg" width="20"> | **Rename** |
 
 As in every UI, the values go to `apply.<mode>.*`, then `apply.<mode>.apply` is pressed.
@@ -196,6 +196,9 @@ Per thermostat: `groups.<group>.thermostats.<thermostat>`
 schedule the thermostat reports; change times / temperatures / active, then press `apply.scheduleProgram.apply`. The
 whole week is sent. Active events of a day must be in ascending order. Accepted by a real OWD5 (relay); whether the app
 shows the change is not confirmed yet.
+
+After sending, the thermostat connects again so that the adapter can check whether it kept the schedule. It is offline
+for up to about 90 s; the result is in the log. An unchanged schedule is not sent.
 
 ---
 
