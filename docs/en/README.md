@@ -292,7 +292,7 @@ host – nothing on the thermostat is changed. Delete the DNS record = everythin
 | Mode | App | Control from ioBroker | Without internet |
 | --- | --- | --- | --- |
 | **Off** | ✔ | via the cloud | ✘ |
-| **Relay** ⭐ | ✔ (in sync) | local, immediate | ✔ the adapter takes over automatically, back to relay ≤ 1 min after the internet returns |
+| **Relay** ⭐ | ✔ (in sync) | local, immediate | ✔ the adapter takes over automatically, back to relay ≤ 1 min after the internet returns (≈ 5 min if the vendor gateway had only stopped answering) |
 | **Local only** | ✘ (offline) | local, immediate | ✔ |
 
 ### Setup
@@ -335,5 +335,6 @@ its own DNS, it may say "cloud" although the redirect works for the thermostat.
 | Toolbar <img src="../images/home-warning.svg" width="20"> "No thermostat" | DNS record active? Thermostat power-cycled? Hostname and port of the right device gateway? Port 9513 / 9533 reachable? |
 | Thermostat offline in mode "Off" | DNS record still active – delete it and power-cycle the thermostat |
 | Card shows <img src="../images/cloud.svg" width="20"> Cloud although relay is set | The thermostat is not connected to the adapter (see above) |
+| Thermostat goes offline now and then | See the reason in the log line `Thermostat … is offline: …`. "the vendor gateway closed the connection" = vendor side. "nothing received …", "network error" or `TLS handshake timeout` = check the Wi-Fi: signal, power saving, channel changes or nightly restart of the access point |
 | No cloud connection behind a proxy | Node.js uses `HTTPS_PROXY` only together with `NODE_USE_ENV_PROXY=1` (Node.js 22.21+ / 24+), e.g. in the environment of the ioBroker service |
 | Need details | Log level **debug**: all cloud requests and – with local control – every message (`Thermostat (…)` / `Vendor gateway (…)`) |

@@ -293,7 +293,7 @@ den ioBroker-Host um – am Thermostat wird nichts verändert. DNS-Eintrag lösc
 | Modus | App | Steuerung aus ioBroker | Ohne Internet |
 | --- | --- | --- | --- |
 | **Aus** | ✔ | über die Cloud | ✘ |
-| **Relay** ⭐ | ✔ (synchron) | lokal, sofort | ✔ Adapter übernimmt automatisch, zurück zum Relay ≤ 1 min nach Rückkehr des Internets |
+| **Relay** ⭐ | ✔ (synchron) | lokal, sofort | ✔ Adapter übernimmt automatisch, zurück zum Relay ≤ 1 min nach Rückkehr des Internets (≈ 5 min, wenn das Hersteller-Gateway nur nicht mehr geantwortet hat) |
 | **Nur lokal** | ✘ (offline) | lokal, sofort | ✔ |
 
 ### Einrichtung
@@ -336,5 +336,6 @@ eigenem DNS, kann dort „Cloud“ stehen, obwohl die Umleitung für das Thermos
 | Toolbar <img src="../images/home-warning.svg" width="20"> „Kein Thermostat“ | DNS-Eintrag aktiv? Thermostat stromlos neu gestartet? Hostname und Port des richtigen Geräte-Gateways? Port 9513 / 9533 erreichbar? |
 | Thermostat offline im Modus „Aus“ | DNS-Eintrag noch aktiv – löschen und Thermostat neu starten |
 | Karte zeigt <img src="../images/cloud.svg" width="20"> Cloud trotz Relay | Thermostat ist nicht mit dem Adapter verbunden (siehe oben) |
+| Thermostat ist ab und zu offline | Grund steht im Log: `Thermostat … is offline: …`. „the vendor gateway closed the connection“ = Seite des Herstellers. „nothing received …“, „network error“ oder `TLS handshake timeout` = WLAN prüfen: Signal, Energiesparen, Kanalwechsel oder nächtlicher Neustart des Access Points |
 | Keine Cloud-Verbindung hinter einem Proxy | Node.js nutzt `HTTPS_PROXY` nur zusammen mit `NODE_USE_ENV_PROXY=1` (Node.js 22.21+ / 24+), z. B. in der Umgebung des ioBroker-Dienstes |
 | Details nötig | Loglevel **debug**: alle Cloud-Abfragen und – bei lokaler Steuerung – jede Nachricht (`Thermostat (…)` / `Vendor gateway (…)`) |
