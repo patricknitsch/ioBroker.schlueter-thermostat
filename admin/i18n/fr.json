@@ -9,6 +9,8 @@
     "OWD5 Base URL": "URL de base OWD5",
     "OWD5 cloud only. Devices are created per GroupId. Writeback uses Group/UpdateGroup. Energy uses EnergyUsage/GetEnergyUsage with ThermostatID (Thermostats[].Id).": "Cloud OWD5 uniquement. Les appareils sont créés par GroupId. La réécriture utilise Group/UpdateGroup. L'énergie utilise EnergyUsage/GetEnergyUsage avec ThermostatID (Thermostats[].Id).",
     "Password": "Mot de passe",
+    "Live updates from the cloud": "Mises à jour en direct depuis le cloud",
+    "Changes made in the app show up within seconds; polling continues as a fallback.": "Les modifications faites dans l'application apparaissent en quelques secondes ; l'interrogation continue en secours.",
     "Poll interval (seconds)": "Intervalle d'interrogation (secondes)",
     "Software Version": "Version du logiciel",
     "Username": "Nom d'utilisateur",

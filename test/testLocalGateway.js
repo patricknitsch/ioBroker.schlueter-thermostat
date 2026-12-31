@@ -931,6 +931,197 @@ describe('local gateway: back to relay after an outage', () => {
 	});
 });
 
+describe('local gateway: silent vendor gateway', function () {
+	this.timeout(10000);
+	// Real first frame of an OWD5 thermostat (firmware 1013W220).
+	const wd5Login = Buffer.from('0825080120012a1f0a073130323134313010031a08313031335732323020012a060806100e1833', 'hex');
+	const heartbeat = seq =>
+		encodeFrame(
+			Buffer.concat([encodeField(1, seq), encodeField(4, 1), encodeField(7, encodeField(2, Buffer.from('Bad')))]),
+		);
+	const ack = seq => encodeFrame(Buffer.concat([encodeField(1, seq), encodeField(3, 1)]));
+	let gateway;
+	let upstream;
+	let logs;
+	let states;
+	/** what the vendor gateway answers */
+	let answers;
+	let logins;
+
+	const start = async timeouts => {
+		logs = [];
+		states = [];
+		logins = 0;
+		upstream = await fakeUpstream((socket, chunk, st) => {
+			for (const body of st.reader.push(chunk)) {
+				const m = Message.parse(body);
+				const isLogin = m.has(5);
+				logins += isLogin ? 1 : 0;
+				if (isLogin ? answers.login : answers.heartbeat) {
+					socket.write(ack(m.varint(1) ?? 0));
+				}
+			}
+		});
+		gateway = new LocalGateway({
+			mode: 'relay',
+			cert: CERT.cert,
+			key: CERT.key,
+			listenPort: 0,
+			listenHost: '127.0.0.1',
+			upstreamIp: '127.0.0.1',
+			upstreamPort: upstream.port,
+			allowLocalUpstream: true,
+			timeouts,
+		});
+		gateway.on('log', (level, text) => logs.push(`${level}: ${text}`));
+		gateway.on('state', (serial, fields) => states.push(fields));
+		await gateway.start();
+	};
+
+	afterEach(async () => {
+		await gateway.stop();
+		await /** @type {Promise<void>} */ (new Promise(r => upstream.server.close(() => r())));
+	});
+
+	it('answers locally on the same connection, then returns to the relay', async () => {
+		answers = { login: true, heartbeat: true };
+		await start({ answer: 150, retry: 100, silentRetry: 400 });
+		const t = await connectThermostat(Number(gateway.port));
+		let closed = false;
+		t.socket.on('close', () => (closed = true));
+		t.socket.write(wd5Login);
+		await t.next(m => m.varint(1) === 1);
+		t.socket.write(heartbeat(2));
+		await t.next(m => m.varint(1) === 2);
+		await wait(250);
+		assert.equal(gateway.isRelayed('1021410'), true, 'an answered relay is kept');
+
+		answers.heartbeat = false;
+		t.socket.write(heartbeat(3));
+		const late = await t.next(m => m.varint(1) === 3);
+		assert.equal(late.varint(3), 1);
+		assert.equal(closed, false);
+		assert.deepEqual(gateway.connected, ['1021410']);
+		assert.equal(gateway.isRelayed('1021410'), false);
+		assert.equal(gateway.upstreamStatus, 'unreachable');
+		assert.ok(!states.some(s => s.online === false));
+		assert.ok(states.some(s => s.online === true && s.relayed === false));
+		t.socket.write(heartbeat(4));
+		await t.next(m => m.varint(1) === 4);
+
+		// Not before the longer wait is over, although the login is answered.
+		await wait(150);
+		assert.equal(closed, false);
+		await wait(600);
+		assert.equal(closed, true);
+		assert.ok(logs.some(l => /^info: .* is offline: reconnecting to return to the relay/.test(l)));
+
+		const again = await connectThermostat(Number(gateway.port));
+		again.socket.write(wd5Login);
+		await again.next(m => m.varint(1) === 1);
+		await wait(50);
+		assert.equal(gateway.isRelayed('1021410'), true);
+		again.socket.destroy();
+	});
+
+	it('answers a login locally that the vendor gateway leaves unanswered, the next one at once', async () => {
+		answers = { login: false, heartbeat: false };
+		await start({ upstream: 200, retry: 5000 });
+		const t = await connectThermostat(Number(gateway.port));
+		t.socket.write(wd5Login);
+		await t.next(m => m.has(10));
+		assert.equal(gateway.isRelayed('1021410'), false);
+		assert.equal(gateway.upstreamStatus, 'unreachable');
+		t.socket.destroy();
+		await wait(50);
+		const again = await connectThermostat(Number(gateway.port));
+		again.socket.write(wd5Login);
+		await again.next(m => m.has(10));
+		assert.equal(logins, 1);
+		again.socket.destroy();
+	});
+
+	it('logs why a thermostat went offline', async () => {
+		answers = { login: true, heartbeat: true };
+		await start({});
+		const t = await connectThermostat(Number(gateway.port));
+		t.socket.write(wd5Login);
+		await t.next(m => m.varint(1) === 1);
+		t.socket.end();
+		await wait(100);
+		assert.ok(
+			logs.some(l =>
+				/^info: Thermostat 1021410 is offline: the thermostat closed the connection \(connected for 0 min, last message 0 s ago\)/.test(l),
+			),
+		);
+
+		const second = await connectThermostat(Number(gateway.port));
+		second.socket.write(wd5Login);
+		await second.next(m => m.varint(1) === 1);
+		await wait(50);
+		[...gateway.allLinks][0].upstream.destroy();
+		await wait(100);
+		assert.ok(logs.some(l => l.includes('is offline: the vendor gateway closed the connection')));
+	});
+
+	it('needs a recorded profile to answer a WG4 thermostat', () => {
+		const { Wg4Handler } = require('../lib/local/handler-wg4');
+		const h = new Wg4Handler(/** @type {any} */ ({ profiles: new Map([[SERIAL, {}]]) }));
+		assert.equal(h.canAnswer({ serial: SERIAL }), true);
+		assert.equal(h.canAnswer({ serial: '7654321' }), false);
+		assert.equal(h.wantsAnswer(Message.parse(TELEMETRY)), true);
+		assert.equal(h.wantsAnswer(Message.parse(P.acknowledgement(3))), false);
+	});
+});
+
+describe('local gateway: late acknowledgement', () => {
+	const make = timeouts => {
+		const gw = /** @type {any} */ (
+			new LocalGateway({ mode: 'relay', cert: CERT.cert, key: CERT.key, listenPort: 0, timeouts })
+		);
+		const states = [];
+		gw.on('state', (serial, fields) => states.push(fields));
+		const link = {
+			serial: '1021410',
+			closed: false,
+			raw: false,
+			sent: new Map(),
+			pending: new Map(),
+			lock: Promise.resolve(),
+			socket: { write() {} },
+			handler: { command: () => ({ build: () => Buffer.alloc(0), done: () => ({ regulationMode: 3 }) }) },
+		};
+		gw.links.set('1021410', link);
+		return { gw, link, states };
+	};
+	const ack = ok => Message.parse(Buffer.concat([encodeField(1, 101), encodeField(3, ok)]));
+
+	it('waits longer than the Wi-Fi of a thermostat sleeps', () => {
+		assert.equal(make({}).gw.timeouts.ack, 40_000);
+	});
+
+	it('still updates the states', async () => {
+		const { gw, link, states } = make({ ack: 20 });
+		await assert.rejects(gw.apply('1021410', { mode: 3 }), /did not acknowledge/);
+		assert.deepEqual(states, []);
+		assert.equal(gw._acknowledged(link, ack(1)), true);
+		assert.deepEqual(states, [{ regulationMode: 3 }]);
+		assert.equal(gw._acknowledged(link, ack(1)), false, 'counts once');
+	});
+
+	it('changes nothing when refused, and counts as foreign when far too late', async () => {
+		const refused = make({ ack: 20 });
+		await assert.rejects(refused.gw.apply('1021410', { mode: 3 }));
+		assert.equal(refused.gw._acknowledged(refused.link, ack(2)), true);
+		assert.deepEqual(refused.states, []);
+		const old = make({ ack: 5, lateAck: 10 });
+		await assert.rejects(old.gw.apply('1021410', { mode: 3 }));
+		await wait(20);
+		assert.equal(old.gw._acknowledged(old.link, ack(1)), false);
+		assert.deepEqual(old.states, []);
+	});
+});
+
 describe('local gateway: several thermostats', function () {
 	this.timeout(10000);
 
