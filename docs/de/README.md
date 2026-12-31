@@ -45,6 +45,7 @@ Werte von dort – sofort statt per Abfrage.
 | OWD5 Base URL / Customer ID | Je nach App, siehe Tabelle unten (Standard: Customer ID **3**, Schlüter) |
 | API Key | Standardwert gilt für alle WD5-Apps |
 | Poll interval | Standard: 60 s (mindestens 10 s) |
+| Live-Aktualisierung aus der Cloud | Standard: an. Änderungen in der App erscheinen in Sekunden (WD5, neu – Rückmeldungen willkommen) |
 
 | App / Region | OWD5 Base URL | Customer ID | Geräte-Gateway (lokale Steuerung) |
 | --- | --- | --- | --- |
@@ -249,12 +250,16 @@ Instanz gestoppt, gibt der js-controller ≥ 8.0.1 dieselbe Antwort mit `lib/sta
 | Situation | Cloud-Abfrage |
 | --- | --- |
 | Normal | im eingestellten Intervall (Standard 60 s) |
+| **Live-Meldung** der Cloud | Temperaturen und Heizen sofort, andere Änderungen mit einer zusätzlichen Abfrage (höchstens alle 10 s) |
 | Alle Thermostate **lokal** verbunden | seltener, Standard alle 300 s – die Werte kommen lokal |
 | Cloud nicht erreichbar oder **alle** Thermostate offline | Intervall verdoppelt sich bis 1 h, danach nur noch 12:00 und 00:00 |
 | Ein Thermostat wieder erreichbar | sofort zurück zum normalen Intervall |
 
 Ein lokal verbundenes Thermostat zählt als online – im Modus „Nur lokal“ gibt es also kein Fallback, nur weil die
 Cloud das Gerät nicht sieht.
+
+Für ein lokal verbundenes Thermostat werden Live-Meldungen ignoriert, im Modus „Nur lokal“ sind sie aus. Bricht ihre
+Verbindung ab, verbindet sich der Adapter selbst neu; die Abfrage läuft währenddessen weiter.
 
 ---
 
@@ -293,7 +298,7 @@ den ioBroker-Host um – am Thermostat wird nichts verändert. DNS-Eintrag lösc
 | Modus | App | Steuerung aus ioBroker | Ohne Internet |
 | --- | --- | --- | --- |
 | **Aus** | ✔ | über die Cloud | ✘ |
-| **Relay** ⭐ | ✔ (synchron) | lokal, sofort | ✔ Adapter übernimmt automatisch, zurück zum Relay ≤ 1 min nach Rückkehr des Internets |
+| **Relay** ⭐ | ✔ (synchron) | lokal, sofort | ✔ Adapter übernimmt automatisch, zurück zum Relay ≤ 1 min nach Rückkehr des Internets (≈ 5 min, wenn das Hersteller-Gateway nur nicht mehr geantwortet hat) |
 | **Nur lokal** | ✘ (offline) | lokal, sofort | ✔ |
 
 ### Einrichtung
@@ -319,7 +324,7 @@ eigenem DNS, kann dort „Cloud“ stehen, obwohl die Umleitung für das Thermos
 
 - **Lokal ausführbar:** Zeitplan, Manuell, Komfort, Boost, Eco, Urlaub, Wochenplan (WD5). Der Name geht immer über
   die Cloud (im Modus „Nur lokal“ wird er abgelehnt).
-- **Fehlschlag eines lokalen Befehls** → automatisch über die Cloud. Ausnahme: Der Wochenplan geht nur lokal.
+- **Ein lokaler Befehl** kann bis zu 40 s dauern, wenn das WLAN des Thermostats schläft. Schlägt er fehl, geht er automatisch über die Cloud. Ausnahme: Der Wochenplan geht nur lokal.
 - **Energie im Modus „Nur lokal“** kommt nicht aus der Cloud, sondern wird aus Heizzeit × Heizlast geschätzt.
 - **Port 9513** (WG4: **9533**) muss frei und vom Thermostat erreichbar sein (Docker: Port freigeben, VLAN: Firewall).
 - **Mehrere Thermostate:** ein DNS-Eintrag für alle (noch nicht an mehreren echten Geräten getestet).
@@ -336,5 +341,6 @@ eigenem DNS, kann dort „Cloud“ stehen, obwohl die Umleitung für das Thermos
 | Toolbar <img src="../images/home-warning.svg" width="20"> „Kein Thermostat“ | DNS-Eintrag aktiv? Thermostat stromlos neu gestartet? Hostname und Port des richtigen Geräte-Gateways? Port 9513 / 9533 erreichbar? |
 | Thermostat offline im Modus „Aus“ | DNS-Eintrag noch aktiv – löschen und Thermostat neu starten |
 | Karte zeigt <img src="../images/cloud.svg" width="20"> Cloud trotz Relay | Thermostat ist nicht mit dem Adapter verbunden (siehe oben) |
+| Thermostat ist ab und zu offline | Grund steht im Log: `Thermostat … is offline: …`. „the vendor gateway closed the connection“ = Seite des Herstellers. „nothing received …“, „network error“ oder `TLS handshake timeout` = WLAN prüfen: Signal, Energiesparen, Kanalwechsel oder nächtlicher Neustart des Access Points |
 | Keine Cloud-Verbindung hinter einem Proxy | Node.js nutzt `HTTPS_PROXY` nur zusammen mit `NODE_USE_ENV_PROXY=1` (Node.js 22.21+ / 24+), z. B. in der Umgebung des ioBroker-Dienstes |
 | Details nötig | Loglevel **debug**: alle Cloud-Abfragen und – bei lokaler Steuerung – jede Nachricht (`Thermostat (…)` / `Vendor gateway (…)`) |

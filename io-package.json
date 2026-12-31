@@ -309,6 +309,7 @@
     "appKey": "f219aab4-9ac0-4343-8422-b72203e2fac9",
     "customerId": 3,
     "pollIntervalSec": 60,
+    "cloudPush": true,
     "energyHistory": 0,
     "energyViewType": 2,
     "notifyEnabled": false,

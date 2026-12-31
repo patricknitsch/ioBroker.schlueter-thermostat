@@ -45,6 +45,7 @@ there – immediately instead of by polling.
 | OWD5 Base URL / Customer ID | Depending on your app, see table below (default: customer ID **3**, Schlüter) |
 | API Key | The default value works for all WD5 apps |
 | Poll interval | Default: 60 s (at least 10 s) |
+| Live updates from the cloud | Default: on. Changes made in the app show up within seconds (WD5, new – feedback welcome) |
 
 | App / region | OWD5 Base URL | Customer ID | Device gateway (local control) |
 | --- | --- | --- | --- |
@@ -248,12 +249,16 @@ stopped, js-controller ≥ 8.0.1 gives the same answer with `lib/stateUsagesColl
 | Situation | Cloud poll |
 | --- | --- |
 | Normal | at the configured interval (default 60 s) |
+| **Live update** of the cloud | temperatures and heating at once, other changes with an extra poll (at most every 10 s) |
 | All thermostats connected **locally** | less often, default every 300 s – the values come locally |
 | Cloud unreachable or **all** thermostats offline | interval doubles up to 1 h, then only at 12:00 and 00:00 |
 | A thermostat is reachable again | back to the normal interval at once |
 
 A locally connected thermostat counts as online – so local-only mode does not fall back just because the cloud
 does not see the device.
+
+Live updates are ignored for a locally connected thermostat and off in local-only mode. If their connection drops, the
+adapter connects again by itself; polling continues meanwhile.
 
 ---
 
@@ -292,7 +297,7 @@ host – nothing on the thermostat is changed. Delete the DNS record = everythin
 | Mode | App | Control from ioBroker | Without internet |
 | --- | --- | --- | --- |
 | **Off** | ✔ | via the cloud | ✘ |
-| **Relay** ⭐ | ✔ (in sync) | local, immediate | ✔ the adapter takes over automatically, back to relay ≤ 1 min after the internet returns |
+| **Relay** ⭐ | ✔ (in sync) | local, immediate | ✔ the adapter takes over automatically, back to relay ≤ 1 min after the internet returns (≈ 5 min if the vendor gateway had only stopped answering) |
 | **Local only** | ✘ (offline) | local, immediate | ✔ |
 
 ### Setup
@@ -318,7 +323,7 @@ its own DNS, it may say "cloud" although the redirect works for the thermostat.
 
 - **Runs locally:** schedule, manual, comfort, boost, eco, vacation, weekly schedule (WD5). The name always goes via the
   cloud (refused in local-only mode).
-- **A local command fails** → it is sent via the cloud automatically. Exception: the weekly schedule is local only.
+- **A local command** can take up to 40 s while the thermostat's Wi-Fi sleeps. If it fails, it is sent via the cloud automatically. Exception: the weekly schedule is local only.
 - **Energy in local-only mode** does not come from the cloud; it is estimated from heating time × load.
 - **Port 9513** (WG4: **9533**) must be free and reachable by the thermostat (Docker: publish the port, VLAN: firewall).
 - **Several thermostats:** one DNS record for all (not yet tested with several real devices).
@@ -335,5 +340,6 @@ its own DNS, it may say "cloud" although the redirect works for the thermostat.
 | Toolbar <img src="../images/home-warning.svg" width="20"> "No thermostat" | DNS record active? Thermostat power-cycled? Hostname and port of the right device gateway? Port 9513 / 9533 reachable? |
 | Thermostat offline in mode "Off" | DNS record still active – delete it and power-cycle the thermostat |
 | Card shows <img src="../images/cloud.svg" width="20"> Cloud although relay is set | The thermostat is not connected to the adapter (see above) |
+| Thermostat goes offline now and then | See the reason in the log line `Thermostat … is offline: …`. "the vendor gateway closed the connection" = vendor side. "nothing received …", "network error" or `TLS handshake timeout` = check the Wi-Fi: signal, power saving, channel changes or nightly restart of the access point |
 | No cloud connection behind a proxy | Node.js uses `HTTPS_PROXY` only together with `NODE_USE_ENV_PROXY=1` (Node.js 22.21+ / 24+), e.g. in the environment of the ioBroker service |
 | Need details | Log level **debug**: all cloud requests and – with local control – every message (`Thermostat (…)` / `Vendor gateway (…)`) |

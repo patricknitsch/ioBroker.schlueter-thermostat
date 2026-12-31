@@ -122,3 +122,54 @@ describe('main – messages', () => {
 		expect(answer.usages.map(u => u.id)).to.deep.equal(['synochat.0.#.message']);
 	});
 });
+
+describe('main – live updates', () => {
+	let adapter;
+	/** @type {{fn: () => any, ms: number}[]} */
+	let timers;
+	let polls;
+
+	beforeEach(() => {
+		adapter = /** @type {any} */ (loadAdapter()({}));
+		timers = [];
+		polls = 0;
+		adapter.setTimeout = (fn, ms) => timers.push({ fn, ms });
+		adapter.pollOnce = async () => {
+			polls++;
+		};
+		adapter.baseIntervalMs = adapter.currentIntervalMs = 60_000;
+	});
+
+	it('share one poll, then the regular interval starts anew', async () => {
+		adapter._pollSoon();
+		adapter._pollSoon();
+		expect(timers).to.have.length(1);
+		expect(timers[0].ms).to.equal(2000);
+		await timers[0].fn();
+		expect(polls).to.equal(1);
+		expect(timers).to.have.length(2);
+		expect(timers[1].ms).to.equal(60_000);
+	});
+
+	it('keep 10 s between two polls and wait for a running one', async () => {
+		adapter.lastPollStart = Date.now();
+		adapter._pollSoon();
+		expect(timers[0].ms).to.be.within(9000, 10_000);
+		adapter.pollInFlight = true;
+		await timers[0].fn();
+		expect(polls).to.equal(0);
+		expect(timers).to.have.length(2);
+	});
+
+	it('are off by setting, in local-only mode and while stopping', () => {
+		adapter.config.cloudPush = false;
+		adapter._startPush();
+		adapter.config.cloudPush = true;
+		adapter.local = { mode: 'local' };
+		adapter._startPush();
+		expect(adapter.push).to.equal(null);
+		adapter.unloading = true;
+		adapter._pollSoon();
+		expect(timers).to.have.length(0);
+	});
+});
