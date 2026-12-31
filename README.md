@@ -128,6 +128,8 @@ flowchart TB
 * (patricknitsch) Local control, relay: if the vendor gateway stops answering although its connection stays open, the adapter answers the thermostat itself on the same connection; before, the thermostat gave up after a while and was offline until it connected again
 * (patricknitsch) Local control, relay: a vendor gateway that does not react to a login no longer delays the thermostat (at most 3 s to connect and 3 s for the answer, then local; the next login is answered at once)
 * (patricknitsch) Local control: the log says why a thermostat went offline, how long it was connected and when it last sent something
+* (patricknitsch) Local control: a command waits up to 40 s for the answer of the thermostat (before: 10 s), because its Wi-Fi can sleep for about 30 s; an answer that comes even later still updates the states
+* (patricknitsch) Live updates from the cloud (WD5, new option in the tab Main, on by default): changes made in the app show up within seconds, polling continues as before
 
 ### 0.13.1 (2026-12-31)
 * (patricknitsch) **Changed look:** the dashboard tile looks like the tiles of devices: symbol on a round plate, big value, name and status, tinted while the device is on. It arranges itself for 1×1, 2×½, 2×1, 1×2 and 2×2 instead of being squeezed, and can take the height of its content where the host offers it

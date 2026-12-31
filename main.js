@@ -35,6 +35,7 @@
 const { setTimeout: delay } = require('node:timers/promises');
 const utils = require('@iobroker/adapter-core');
 const { OJClient } = require('./lib/oj-client');
+const { CloudPush, applyPushMessage } = require('./lib/cloud-push');
 const { safeId } = require('./lib/util');
 
 const { ensureContainer, ensureGroupObjects, ensureThermostatObjects, ensureApplyObjects } = require('./lib/objects');
@@ -58,6 +59,9 @@ const { ActiveSetpoint } = require('./lib/active-setpoint');
 const { migrateNative } = require('./lib/config-migration');
 
 const BACKOFF_MAX_MS = 3600000; // 1 hour maximum backoff before switching to fixed schedule
+/** Live updates: collect changes that arrive together, and the shortest time between two polls. */
+const PUSH_POLL_DELAY_MS = 2_000;
+const PUSH_POLL_GAP_MS = 10_000;
 
 class SchlueterThermostat extends utils.Adapter {
 	constructor(options) {
@@ -103,6 +107,10 @@ class SchlueterThermostat extends utils.Adapter {
 		this.unloading = false;
 		this.pollInFlight = false;
 		this.pollPromise = null;
+		/** Live updates of the cloud (lib/cloud-push.js) @type {InstanceType<typeof CloudPush>|null} */
+		this.push = null;
+		this.pushPollTimer = null;
+		this.lastPollStart = 0;
 
 		/** Fallback polling: base interval from config */
 		this.baseIntervalMs = 0;
@@ -483,6 +491,53 @@ class SchlueterThermostat extends utils.Adapter {
 		this.subscribeStates('groups.*.thermostats.*.apply.*.*');
 
 		this._scheduleNextPoll();
+		this._startPush();
+	}
+
+	// ============================================================================
+	// LIVE UPDATES
+	// ============================================================================
+
+	_startPush() {
+		// In local-only mode the cloud hears nothing of the thermostats.
+		if (this.unloading || this.config.cloudPush === false || this.local?.mode === 'local') {
+			return;
+		}
+		this.push = new CloudPush({
+			client: this.client,
+			log: this.log,
+			setTimeout: (fn, ms) => this.setTimeout(fn, ms),
+			clearTimeout: handle => handle && this.clearTimeout(handle),
+			onMessage: message => {
+				if (!this.unloading && applyPushMessage(this, message)) {
+					this._pollSoon();
+				}
+			},
+			onReconnected: () => this._pollSoon(),
+		});
+		this.push.start();
+	}
+
+	/** Fetch a pushed change: several in a row share one poll, never more often than every 10 s. */
+	_pollSoon() {
+		if (this.unloading || this.pushPollTimer) {
+			return;
+		}
+		const delayMs = Math.max(PUSH_POLL_DELAY_MS, this.lastPollStart + PUSH_POLL_GAP_MS - Date.now());
+		this.pushPollTimer = this.setTimeout(async () => {
+			this.pushPollTimer = null;
+			if (this.pollInFlight) {
+				this._pollSoon(); // the running poll may have missed the change
+				return;
+			}
+			await this.pollOnce();
+			// The regular poll starts anew: its delay may still be that of a backoff.
+			if (this.pollTimer) {
+				this.clearTimeout(this.pollTimer);
+				this.pollTimer = null;
+			}
+			this._scheduleNextPoll();
+		}, delayMs);
 	}
 
 	// ============================================================================
@@ -609,6 +664,7 @@ class SchlueterThermostat extends utils.Adapter {
 		}
 
 		this.pollInFlight = true;
+		this.lastPollStart = Date.now();
 		this._anyOnlineThisPoll = false;
 		this._hadThermostatsThisPoll = false;
 
@@ -966,6 +1022,10 @@ class SchlueterThermostat extends utils.Adapter {
 
 			if (this.pollTimer) {
 				this.clearTimeout(this.pollTimer);
+			}
+			this.push?.stop();
+			if (this.pushPollTimer) {
+				this.clearTimeout(this.pushPollTimer);
 			}
 			this.activeSetpoint.stop();
 

@@ -45,6 +45,7 @@ there – immediately instead of by polling.
 | OWD5 Base URL / Customer ID | Depending on your app, see table below (default: customer ID **3**, Schlüter) |
 | API Key | The default value works for all WD5 apps |
 | Poll interval | Default: 60 s (at least 10 s) |
+| Live updates from the cloud | Default: on. Changes made in the app show up within seconds (WD5, new – feedback welcome) |
 
 | App / region | OWD5 Base URL | Customer ID | Device gateway (local control) |
 | --- | --- | --- | --- |
@@ -248,12 +249,16 @@ stopped, js-controller ≥ 8.0.1 gives the same answer with `lib/stateUsagesColl
 | Situation | Cloud poll |
 | --- | --- |
 | Normal | at the configured interval (default 60 s) |
+| **Live update** of the cloud | temperatures and heating at once, other changes with an extra poll (at most every 10 s) |
 | All thermostats connected **locally** | less often, default every 300 s – the values come locally |
 | Cloud unreachable or **all** thermostats offline | interval doubles up to 1 h, then only at 12:00 and 00:00 |
 | A thermostat is reachable again | back to the normal interval at once |
 
 A locally connected thermostat counts as online – so local-only mode does not fall back just because the cloud
 does not see the device.
+
+Live updates are ignored for a locally connected thermostat and off in local-only mode. If their connection drops, the
+adapter connects again by itself; polling continues meanwhile.
 
 ---
 
@@ -318,7 +323,7 @@ its own DNS, it may say "cloud" although the redirect works for the thermostat.
 
 - **Runs locally:** schedule, manual, comfort, boost, eco, vacation, weekly schedule (WD5). The name always goes via the
   cloud (refused in local-only mode).
-- **A local command fails** → it is sent via the cloud automatically. Exception: the weekly schedule is local only.
+- **A local command** can take up to 40 s while the thermostat's Wi-Fi sleeps. If it fails, it is sent via the cloud automatically. Exception: the weekly schedule is local only.
 - **Energy in local-only mode** does not come from the cloud; it is estimated from heating time × load.
 - **Port 9513** (WG4: **9533**) must be free and reachable by the thermostat (Docker: publish the port, VLAN: firewall).
 - **Several thermostats:** one DNS record for all (not yet tested with several real devices).

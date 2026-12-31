@@ -77,6 +77,17 @@
 					"xl": 4,
 					"newLine": true
 				},
+				"cloudPush": {
+					"type": "checkbox",
+					"label": "Live updates from the cloud",
+					"help": "Changes made in the app show up within seconds; polling continues as a fallback.",
+					"default": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
 				"energyHistory": {
 					"type": "number",
 					"label": "Energy History (0=current)",
