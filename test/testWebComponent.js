@@ -189,10 +189,13 @@ describe('web component: element', function () {
 		'setpoint.comfort': 24,
 	};
 
-	it('shows name, temperatures and the mode as small rows', async () => {
+	it('shows name, status, the big value and the other values', async () => {
 		const el = await mount(mockSocket(sample));
 		const root = el.shadowRoot;
-		assert.equal(root.querySelector('.name').textContent, 'Bad (258188)');
+		assert.equal(root.querySelector('.name').textContent, 'Bad');
+		assert.equal(root.querySelector('.sub').textContent, 'Eco · 23,0°');
+		assert.equal(root.querySelector('.main').textContent, '21,4°C');
+		assert.ok(root.querySelector('.card').classList.contains('on'));
 		const text = [...root.querySelectorAll('.value')].map(v => v.textContent).join('|');
 		assert.match(text, /Raum21,4 °C/);
 		assert.match(text, /Boden24,6 °C/);
@@ -202,12 +205,11 @@ describe('web component: element', function () {
 		el.remove();
 	});
 
-	it('shows the numbers of thermostat and group in the header', async () => {
+	it('shows the numbers of thermostat and group in the tooltip of the name', async () => {
 		const el = await mount(mockSocket(sample));
 		const root = el.shadowRoot;
 		// without objects: from the object id
-		assert.equal(root.querySelector('.name').textContent, 'Bad (258188)');
-		assert.equal(root.querySelector('.sub').textContent, 'Gruppe (101254)');
+		assert.match(root.querySelector('.name').title, /Thermostat: 258188\nGruppe: 101254/);
 		el.remove();
 	});
 
@@ -221,12 +223,12 @@ describe('web component: element', function () {
 		};
 		const el = await mount(mockSocket(sample, objects));
 		const root = el.shadowRoot;
-		assert.equal(root.querySelector('.sub').textContent, 'Erdgeschoss (101254) · SN 1234567');
+		assert.match(root.querySelector('.name').title, /Gruppe: Erdgeschoss \(101254\)/);
 		assert.match(root.querySelector('.name').title, /Seriennummer: 1234567/);
 		el.remove();
 	});
 
-	it('puts every function under its own icon and shows the active mode in green', async () => {
+	it('puts every function under its own icon and highlights the active mode', async () => {
 		const el = await mount(mockSocket(sample));
 		const actions = [...el.shadowRoot.querySelectorAll('.action')];
 		assert.deepEqual(
@@ -239,8 +241,6 @@ describe('web component: element', function () {
 			['eco'],
 		);
 		assert.equal(active[0].title, 'Eco (aktiv)');
-		assert.match(active[0].innerHTML, /%234caf50|#4caf50/);
-		assert.match(actions[0].innerHTML, /%232196f3|#2196f3/);
 		el.remove();
 	});
 
@@ -338,7 +338,7 @@ describe('web component: element', function () {
 		const socket = mockSocket({ ...sample, online: false, connection: 'cloud' });
 		const el = await mount(socket);
 		const root = el.shadowRoot;
-		assert.ok(root.querySelector('.header').classList.contains('offline'));
+		assert.ok(root.querySelector('.card').classList.contains('offline'));
 		for (const button of root.querySelectorAll('.action')) {
 			assert.ok(button.disabled);
 		}
@@ -361,7 +361,7 @@ describe('web component: element', function () {
 	it('takes the first thermostat of the instance without a setting', async () => {
 		const el = await mount(mockSocket(sample), { instance: 'schlueter-thermostat.0' });
 		await tick();
-		assert.equal(el.shadowRoot.querySelector('.name').textContent, 'Bad (258188)');
+		assert.equal(el.shadowRoot.querySelector('.name').textContent, 'Bad');
 		el.remove();
 	});
 
@@ -490,6 +490,109 @@ describe('web component: element', function () {
 		assert.ok(root.querySelector('input[data-k="1.0.time"]').disabled);
 		assert.equal(root.querySelector('[data-send]'), null);
 		assert.deepEqual(socket.writes, []);
+		el.remove();
+	});
+
+	/**
+	 * @param {any} socket mock socket, gets a history
+	 * @param {(id: string) => {ts: number, val: unknown}[]} points recorded values of a state
+	 * @returns {any[]} receives id and options of the requests
+	 */
+	function withHistory(socket, points) {
+		/** @type {any[]} */
+		const requests = [];
+		const { getObject } = socket;
+		socket.getObject = async id =>
+			id === 'system.config' ? { common: { defaultHistory: 'recorder.0' } } : getObject(id);
+		socket.getHistory = async (id, options) => {
+			requests.push([id, options]);
+			return points(id);
+		};
+		return requests;
+	}
+
+	it('draws the history of the big value and asks only once for it', async () => {
+		const socket = mockSocket(sample);
+		const now = Date.now();
+		const requests = withHistory(socket, () => [
+			{ ts: now - 2700000, val: 20 },
+			{ ts: now - 1800000, val: null },
+			{ ts: now - 60000, val: 22.5 },
+		]);
+		const el = await mount(socket);
+		el.render();
+		await tick();
+		assert.equal(requests.length, 1);
+		assert.equal(requests[0][0], `${BASE}.temperature.room`);
+		assert.equal(requests[0][1].instance, 'recorder.0');
+		assert.ok(el.shadowRoot.querySelector('.spark .line'));
+		assert.match(el.shadowRoot.querySelector('.minmax').textContent, /▲ 22,5▼ 20/);
+		assert.equal(el.shadowRoot.querySelector('.trend').textContent, '↗');
+		el.remove();
+	});
+
+	it('shows no history when it is switched off, not recorded or missing in the host', async () => {
+		const off = mockSocket(sample);
+		const requests = withHistory(off, () => []);
+		const el = await mount(off, { thermostat: BASE, chartHours: '0' });
+		assert.equal(requests.length, 0);
+		el.settings = { thermostat: BASE, chartHours: '24' };
+		await tick();
+		await tick();
+		assert.equal(requests.length, 1);
+		assert.equal(el.shadowRoot.querySelector('.spark'), null);
+		assert.ok(el.shadowRoot.querySelector('.nochart'));
+		el.remove();
+	});
+
+	it('opens the details with a click on the tile; a value there shows its history', async () => {
+		const socket = mockSocket(sample);
+		const now = Date.now();
+		const requests = withHistory(socket, () => [
+			{ ts: now - 7200000, val: 20 },
+			{ ts: now - 60000, val: 22 },
+		]);
+		const el = await mount(socket);
+		/** @type {any} */
+		let request;
+		el.dialogs = { open: r => ((request = r), new Promise(() => {})) };
+		el.shadowRoot.querySelector('.name').click();
+		await tick();
+		await tick();
+		const root = request.element.shadowRoot;
+		assert.ok(root.querySelector('.plot'));
+		const row = root.querySelector('button.r:not(.sel)');
+		row.click();
+		await tick();
+		assert.equal(requests.at(-1)[0], row.dataset.history);
+		root.querySelector('[data-hours="168"]').click();
+		await tick();
+		const { start, end } = requests.at(-1)[1];
+		assert.equal(end - start, 168 * 3600000);
+		assert.deepEqual(socket.writes, []);
+		el.remove();
+	});
+
+	it('holds the setpoint of the dial only after it is confirmed', async () => {
+		const socket = mockSocket(sample);
+		const el = await mount(socket);
+		/** @type {any} */
+		let request;
+		el.dialogs = { open: r => ((request = r), new Promise(() => {})) };
+		el.shadowRoot.querySelector('[data-info]').click();
+		await tick();
+		await tick();
+		const root = request.element.shadowRoot;
+		root.querySelector('[data-step="1"]').click();
+		root.querySelector('[data-step="1"]').click();
+		await tick();
+		assert.deepEqual(socket.writes, []);
+		root.querySelector('[data-hold]').click();
+		await tick();
+		assert.deepEqual(socket.writes, [
+			['apply.manual.setpoint', 24],
+			['apply.manual.apply', true],
+		]);
 		el.remove();
 	});
 });

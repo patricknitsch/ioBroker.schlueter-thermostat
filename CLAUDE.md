@@ -23,6 +23,7 @@ Guidelines for working on **ioBroker.schlueter-thermostat**, an ioBroker adapter
 | `lib/health.js` | Answer to the message `getHealth` (admin system health): conditions only the adapter knows, from `this._health` in `main.js` and the local gateway |
 | `lib/stateUsages.js`, `lib/stateUsagesCollector.js` | Answer to `getStateUsages` (admin objects tab "Used in") and the collector js-controller starts while the instance is stopped (`common.stateUsagesCollector`) |
 | `src-webcomponents/` | Web component source (browser ESM); `npm run build` bundles it into `admin/webcomponents/` – commit the built bundle. `common.webComponents` in `io-package.json` lists plain manifest paths: devices 4.4 ignores the object short form, so don't run `iob-web-components sync-io-package` |
+| `src-webcomponents/tile.js` | Look of the tile, history and detail dialog. The same file in grohe-smarthome, schlueter-thermostat and smartthings-local: copy every change to the others |
 | `admin/webcomponents/*` | Web component manifest (source, hand-written), icon and built module |
 | `lib/notificationManager.js` | Push notifications (Telegram, Pushover, …) |
 | `lib/systemNotification.js` | Notifications of the ioBroker notification system (scope and categories in `io-package.json` → `notifications`) |

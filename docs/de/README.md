@@ -124,18 +124,33 @@ Frostschutz, Urlaubsbeginn und -ende, geschätzte Energie heute und Heizlast (lo
 ## 🧩 Web Component
 
 Der Adapter bringt die Web Component **Thermostat** (`<iob-schlueter-thermostat-card>`, [ioBroker web-components](https://github.com/ioBroker/web-components)) mit.
-Hosts wie vis-2, devices oder admin bieten sie in ihrer Palette an; sie sieht aus wie die kleine Karte im Device Manager.
+Hosts wie vis-2, devices oder admin bieten sie in ihrer Palette an; sie sieht aus wie die Kacheln von devices.
 
 | Teil | Inhalt |
 |---|---|
-| Kopf | Name (Thermostat-Nr.), Gruppe (Gruppen-Nr.), Seriennummer; Verbindung, Heizen, Urlaub als Symbole; rot, wenn offline; ⓘ öffnet die Info-Liste wie im Device Manager |
-| Werte | Raum, Boden, Sollwert, Modus, Energie als kleine Zeilen |
-| Funktionen | dieselben Symbole und Dialoge wie im Device Manager (siehe [Funktionen](#funktionen)); das Symbol des aktiven Modus ist grün. Der **Wochenplan** zeigt einen Knopf je Tag und die sechs Schaltpunkte; „Senden“ schickt die Änderungen (lokale Steuerung, WD5; sonst nur Anzeige) |
+| Kopf | Symbol, Name, Modus und Sollwert; Verbindung, Heizen, Urlaub als Symbole; getönt, solange geheizt wird, rot, wenn offline; Nummern von Thermostat und Gruppe und die Seriennummer im Tooltip des Namens |
+| Werte | Raum groß mit Trendpfeil und Min/Max von heute; Sollwert, Boden, Energie, Modus |
+| Funktionen | dieselben Symbole und Dialoge wie im Device Manager (siehe [Funktionen](#funktionen)); der aktive Modus ist hervorgehoben. Der **Wochenplan** zeigt einen Knopf je Tag und die sechs Schaltpunkte; „Senden“ schickt die Änderungen (lokale Steuerung, WD5; sonst nur Anzeige) |
+| Details | dazu ein Regler für den Sollwert: − / +, dann **Manuell halten** |
+
+| Größe | Aufteilung |
+|---|---|
+| 1×1 | Symbol, Status-Symbole, großer Wert, Name, Status; Verlauf als blasse Linie dahinter |
+| 2×½ | alles in einer Zeile |
+| 2×1 | dazu die Werte und Funktionen |
+| 1×2, 2×2 | dazu ein Diagramm mit Achsen (ohne Verlauf bekommen die Werte den Platz) |
+| Höhe nach Inhalt | in Hosts, die `autoHeight` unterstützen |
+
+Ein Klick auf die Kachel öffnet die Details: Funktionen, alle Werte und der Verlauf jedes Zahlenwerts (1 h bis 7 Tage, blätterbar), darunter die Geräteinformationen.
+Der Verlauf kommt vom Standard-History-Adapter von ioBroker (Systemeinstellungen). Zeichnet er den Datenpunkt nicht auf, bleibt die Linie weg.
 
 | Einstellung | Bedeutung |
 |---|---|
 | Instanz | Adapter-Instanz (leer: `schlueter-thermostat.0`) |
 | Thermostat | Thermostat der Instanz (leer: das erste) |
+| Großer Wert | Wert der Kachel (Automatisch: Raumtemperatur) |
+| Verlauf auf der Kachel | aus, 6, 12, 24 h, 3 oder 7 Tage (Standard 24 h) |
+| Anderer Datenpunkt für den Verlauf | leer: der große Wert |
 
 Befehle laufen über dieselben `apply.<modus>.*`-Datenpunkte wie alle anderen Oberflächen. Solange ein Thermostat in
 der Cloud offline ist (und nicht lokal verbunden), ist die Steuerung gesperrt; im Editor eines Hosts schreibt die Karte nichts.
