@@ -473,8 +473,32 @@ describe('local gateway: relay', function () {
 		t.socket.write(encodeFrame(Buffer.concat([encodeField(1, 102), encodeField(3, 1)])));
 		await scheduled;
 		assert.deepEqual(JSON.parse(states.filter(x => x.schedule).pop()?.schedule), week);
+		assert.ok(!states.some(x => x.scheduleReported), 'sent, not reported');
 		assert.equal(Buffer.concat(upstream.received).length, before);
-		t.socket.destroy();
+
+		// Read back: a command that is already waiting is sent before the reconnect.
+		let closed = false;
+		t.socket.on('close', () => (closed = true));
+		const last = gateway.setModeWd5('1021410', { mode: W.MODE_SCHEDULE });
+		gateway.reconnect('1021410', 'check');
+		await t.next(m => m.varint(1) === 103);
+		assert.equal(closed, false);
+		t.socket.write(encodeFrame(Buffer.concat([encodeField(1, 103), encodeField(3, 1)])));
+		await last;
+		await wait(50);
+		assert.equal(closed, true);
+		const again = await connectThermostat(Number(gateway.port));
+		again.socket.write(wd5Login);
+		await again.next();
+		again.socket.write(
+			encodeFrame(
+				Buffer.concat([encodeField(1, 13), encodeField(4, 1), encodeField(8, scheduleCmd.data(8) ?? Buffer.alloc(0))]),
+			),
+		);
+		await wait(50);
+		const reported = states.find(x => x.scheduleReported);
+		assert.deepEqual(JSON.parse(reported?.schedule), week);
+		again.socket.destroy();
 	});
 
 	it('passes unknown traffic through unchanged', async () => {
@@ -1704,16 +1728,25 @@ describe('local manager: WD5 weekly schedule', () => {
 	];
 
 	/**
-	 * @returns {{m: any, states: Record<string, any>, objects: Record<string, any>, sent: any[]}} manager with a fake adapter and gateway
+	 * @returns {{m: any, states: Record<string, any>, objects: Record<string, any>, sent: any[], reconnects: string[], logs: string[], timers: any[]}} manager with a fake adapter and gateway
 	 */
 	const setup = () => {
 		const states = {};
 		const objects = {};
 		const sent = [];
+		const reconnects = [];
+		const logs = [];
+		const timers = [];
 		const adapter = {
 			config: { localMode: 'relay', localAllowCommands: true },
 			namespace: 'schlueter-thermostat.0',
-			log: { debug() {}, info() {}, warn() {}, error() {} },
+			log: { debug() {}, info: t => logs.push(`info ${t}`), warn: t => logs.push(`warn ${t}`), error() {} },
+			setTimeout: (fn, ms) => {
+				const t = { fn, ms, cleared: false };
+				timers.push(t);
+				return t;
+			},
+			clearTimeout: t => (t.cleared = true),
 			safeSetState: (id, st) => (states[id] = st.val),
 			safeSetObjectNotExists: async (id, obj) => (objects[id] = objects[id] || obj),
 			safeGetObject: async id => objects[id] || null,
@@ -1729,9 +1762,10 @@ describe('local manager: WD5 weekly schedule', () => {
 			canCommand: () => true,
 			info: () => ({ variant: 'wd5', timeZoneSec: 3600 }),
 			setModeWd5: async (serial, change) => sent.push({ serial, change }),
+			reconnect: serial => reconnects.push(serial),
 		});
 		m.registerThermostat('1021410', dev);
-		return { m, states, objects, sent };
+		return { m, states, objects, sent, reconnects, logs, timers };
 	};
 
 	it('offers the reported schedule as editable states', async () => {
@@ -1785,6 +1819,63 @@ describe('local manager: WD5 weekly schedule', () => {
 				],
 			},
 		]);
+	});
+
+	it('checks what the thermostat kept after it connected again', async () => {
+		for (const kept of [true, false]) {
+			const { m, states, sent, reconnects, logs, timers } = setup();
+			await m._onState('1021410', { schedule: JSON.stringify(reported), scheduleReported: true });
+			states[`${dev}.apply.scheduleProgram.day1.event0.temperature`] = 24;
+			await m.apply('scheduleProgram', '1021410', dev);
+			assert.deepEqual(reconnects, ['1021410']);
+			const timer = timers.find(t => t.ms === 90_000);
+			const verdict = () => logs.filter(l => /kept the new|did not keep/.test(l));
+			const week = JSON.parse(JSON.stringify(kept ? sent[0].change.schedule : reported));
+			week[0].events[1].temperature = 5; // inactive: does not count
+			const upload = { schedule: JSON.stringify(week), scheduleReported: true };
+
+			// Neither an upload on the old connection nor one of the vendor gateway counts.
+			await m._onState('1021410', upload);
+			await m._onState('1021410', { online: false, relayed: false });
+			await m._onState('1021410', { schedule: JSON.stringify(week) });
+			assert.deepEqual(verdict(), []);
+			assert.equal(timer.cleared, false);
+
+			await m._onState('1021410', { online: true, relayed: true });
+			await m._onState('1021410', upload);
+			assert.equal(verdict().length, 1);
+			assert.match(verdict()[0], kept ? /^info .* kept the new/ : /^warn .* did not keep/);
+			assert.equal(timer.cleared, true);
+			await m._onState('1021410', upload);
+			assert.equal(verdict().length, 1, 'once');
+		}
+	});
+
+	it('warns when the check takes too long and still finishes it', async () => {
+		const { m, states, sent, logs, timers } = setup();
+		await m._onState('1021410', { schedule: JSON.stringify(reported) });
+		states[`${dev}.apply.scheduleProgram.day1.event0.temperature`] = 24;
+		await m.apply('scheduleProgram', '1021410', dev);
+		await m._onState('1021410', { online: false });
+		timers.find(t => t.ms === 90_000).fn();
+		assert.ok(logs.some(l => /^warn .* has not confirmed within 90 s/.test(l)));
+		await m._onState('1021410', { schedule: JSON.stringify(sent[0].change.schedule), scheduleReported: true });
+		assert.ok(logs.some(l => /kept the new/.test(l)));
+	});
+
+	it('does not send an unchanged schedule, unless the last one is unchecked', async () => {
+		const { m, states, sent, reconnects } = setup();
+		await m._onState('1021410', { schedule: JSON.stringify(reported) });
+		assert.equal(await m.apply('scheduleProgram', '1021410', dev), true);
+		assert.equal(sent.length, 0);
+		assert.equal(reconnects.length, 0);
+		states[`${dev}.apply.scheduleProgram.day1.event0.temperature`] = 24;
+		await m.apply('scheduleProgram', '1021410', dev);
+		await m._onState('1021410', { schedule: JSON.stringify(sent[0].change.schedule) });
+		await m.apply('scheduleProgram', '1021410', dev);
+		assert.equal(sent.length, 2);
+		await m.stop();
+		assert.equal(m.readbacks.size, 0);
 	});
 
 	it('refuses invalid times and active events out of order', async () => {

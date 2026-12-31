@@ -98,7 +98,7 @@ Ist das Thermostat offline und nicht lokal verbunden, erscheint nur ein Hinweis.
 | <img src="../images/schedule.svg" width="20"> | **Zeitplan-Modus**: nach Rückfrage dem Wochenplan folgen |
 | <img src="../images/eco.svg" width="20"> | **Eco**: nach Rückfrage Eco-Modus (20 °C) |
 | <img src="../images/flight.svg" width="20"> | **Urlaub**: aktiv, Beginn und Ende (JJJJ-MM-TT) → *Anwenden*; die Temperatur ist die des Thermostats |
-| <img src="../images/calendar.svg" width="20"> | **Wochenplan**: eigene Seite mit einem Tab je Tag und den sechs Schaltpunkten (Zeit, Temperatur, aktiv). „OK“ schickt die Änderungen sofort ans Thermostat und meldet, ob es sie übernommen hat. Nur mit lokaler Steuerung (WD5) |
+| <img src="../images/calendar.svg" width="20"> | **Wochenplan**: eigene Seite mit einem Tab je Tag und den sechs Schaltpunkten (Zeit, Temperatur, aktiv). „OK“ schickt die Änderungen sofort ans Thermostat und meldet, ob es sie erhalten hat; ob es sie gespeichert hat, steht danach im Log. Nur mit lokaler Steuerung (WD5) |
 | <img src="../images/edit.svg" width="20"> | **Umbenennen** |
 
 Die Werte landen wie bei jeder Oberfläche in `apply.<Modus>.*`, danach wird `apply.<Modus>.apply` gedrückt.
@@ -196,6 +196,9 @@ Pro Thermostat: `groups.<Gruppe>.thermostats.<Thermostat>`
 vorbelegt, den das Thermostat meldet; Zeiten / Temperaturen / aktiv ändern, dann `apply.scheduleProgram.apply`
 drücken. Gesendet wird die ganze Woche. Aktive Schaltpunkte eines Tages müssen aufsteigend sein. Von einem echten
 OWD5 angenommen (Relay); ob die App die Änderung zeigt, ist noch nicht bestätigt.
+
+Nach dem Senden verbindet sich das Thermostat neu, damit der Adapter prüfen kann, ob es den Plan gespeichert hat. Es ist
+dabei bis zu etwa 90 s offline; das Ergebnis steht im Log. Ein unveränderter Plan wird nicht gesendet.
 
 ---
 

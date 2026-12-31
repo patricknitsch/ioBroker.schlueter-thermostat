@@ -272,7 +272,7 @@ describe('device manager details', () => {
 				[`${prefix}.apply.scheduleProgram.day6.event0.temperature`]: 24,
 			});
 			assert.deepEqual(applied, [['scheduleProgram', '1021410', prefix]]);
-			assert.match(messages[0].de, /übernommen/);
+			assert.match(messages[0].de, /erhalten/);
 		});
 
 		it('explains that editing needs local control', async () => {
