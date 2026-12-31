@@ -100,6 +100,7 @@ in the tooltip); after a mode change the card reloads as soon as the thermostat 
 | <img src="../images/flight.svg" width="20"> | **Vacation**: active, begin and end (YYYY-MM-DD) → *Apply*; the temperature is the thermostat's |
 | <img src="../images/calendar.svg" width="20"> | **Weekly schedule**: page of its own with a tab per day and the six events (time, temperature, active). "OK" sends the changes to the thermostat at once and reports whether it took them. Only with local control (WD5) |
 | <img src="../images/edit.svg" width="20"> | **Rename** |
+| <img src="../images/bulb.svg" width="20"> | **Flash the display** for 10 s, to find the thermostat (via the cloud, not in local-only mode) |
 
 As in every UI, the values go to `apply.<mode>.*`, then `apply.<mode>.apply` is pressed.
 
@@ -131,7 +132,7 @@ Hosts such as vis-2, devices or admin offer it in their palette; it looks like t
 |---|---|
 | Header | symbol, name, mode and setpoint; connection, heating, vacation as icons; tinted while heating, red when offline; numbers of thermostat and group and the serial number in the tooltip of the name |
 | Values | room as the big value with a trend arrow and the min/max of today; setpoint, floor, energy, mode |
-| Functions | the same icons and dialogs as in the Device Manager (see [Functions](#functions)); the active mode is highlighted. The **weekly schedule** shows a button per day and the six events; "Send" sends the changes (local control, WD5; otherwise read-only) |
+| Functions | the same icons and dialogs as in the Device Manager (see [Functions](#functions)), without "Flash the display"; the active mode is highlighted. The **weekly schedule** shows a button per day and the six events; "Send" sends the changes (local control, WD5; otherwise read-only) |
 | Details | also a dial for the setpoint: − / +, then **Hold manually** |
 
 | Size | Layout |
@@ -170,6 +171,7 @@ Per thermostat: `groups.<group>.thermostats.<thermostat>`
 | Area | States |
 | --- | --- |
 | Status | `online`, `unreachable` (inverse of `online`), `heating`, `connection` (cloud / relay / local), `regulationMode`, `thermostatName`, `softwareVersion` |
+| Settings (cloud) | `sensorType` (1 room and floor, 3 floor, 4 room), `openWindow` (open window detection), `adaptiveMode` – read-only |
 | Temperatures | `temperature.room`, `temperature.floor` |
 | Setpoints | `setpoint.active`, `setpoint.manual`, `setpoint.comfort`, `setpoint.frostProtection` |
 | End times | `endTime.comfort`, `endTime.boost` (thermostat-local time) |
@@ -190,6 +192,7 @@ Per thermostat: `groups.<group>.thermostats.<thermostat>`
 | Boost | 8 | `apply.boost` | 35 °C, with duration |
 | Eco | 9 | `apply.eco` | 20 °C |
 | Name | – | `apply.name` | – |
+| Flash the display | – | `apply.flash` | 10 s, to find a thermostat (cloud only) |
 | Weekly schedule 🏠 | – | `apply.scheduleProgram` | per event: `dayN.eventM.time` (HH:MM), `.temperature`, `.active` |
 
 🏠 **Weekly schedule** – only with local control (WD5, "Send commands locally" on). The states are filled with the
@@ -321,7 +324,7 @@ its own DNS, it may say "cloud" although the redirect works for the thermostat.
 
 ### Good to know
 
-- **Runs locally:** schedule, manual, comfort, boost, eco, vacation, weekly schedule (WD5). The name always goes via the
+- **Runs locally:** schedule, manual, comfort, boost, eco, vacation, weekly schedule (WD5). Name and flashing always go via the
   cloud (refused in local-only mode).
 - **A local command** can take up to 40 s while the thermostat's Wi-Fi sleeps. If it fails, it is sent via the cloud automatically. Exception: the weekly schedule is local only.
 - **Energy in local-only mode** does not come from the cloud; it is estimated from heating time × load.

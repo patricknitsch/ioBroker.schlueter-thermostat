@@ -54,6 +54,21 @@ describe('unreachable state (indicator.maintenance.unreach)', () => {
 		assert.equal(written[`${DEV}.unreachable`], true);
 	});
 
+	it('writes the settings only the cloud reports, if it does', async () => {
+		const { adapter, written, objects } = makeAdapter();
+		const ends = { comfortEndLocal: null, boostEndLocal: null };
+		await ensureThermostatObjects(adapter, DEV, {}, 'Bad');
+		await writeThermostatStates(adapter, DEV, { Online: true }, ends);
+		for (const id of ['sensorType', 'openWindow', 'adaptiveMode']) {
+			assert.equal(objects[`${DEV}.${id}`].common.write, false);
+			assert.ok(!(`${DEV}.${id}` in written), id);
+		}
+		await writeThermostatStates(adapter, DEV, { SensorAppl: 3, OpenWindow: false, AdaptiveMode: true }, ends);
+		assert.equal(written[`${DEV}.sensorType`], 3);
+		assert.equal(written[`${DEV}.openWindow`], false);
+		assert.equal(written[`${DEV}.adaptiveMode`], true);
+	});
+
 	it('is not written by the cloud poll while the local gateway provides online', async () => {
 		const { adapter, written } = makeAdapter();
 		await writeThermostatStates(
