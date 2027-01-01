@@ -124,7 +124,7 @@ flowchart TB
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.14.0 (2027-01-01)
 * (patricknitsch) New function frost protection (5 °C): `apply.frostProtection.apply` and an icon in the Device Manager and on the dashboard tile; before, it could only be set on the thermostat
 * (patricknitsch) New read-only states from the cloud: `settings.sensorType`, `settings.openWindow` and `settings.adaptiveMode`
 * (patricknitsch) New function "Flash the display" (`apply.flash.apply` and an icon in the Device Manager) to find a thermostat, via the cloud
@@ -155,13 +155,6 @@ flowchart TB
 ### 0.12.0 (2026-12-17)
 * (patricknitsch) The system health of admin shows what only the adapter knows: incomplete or rejected cloud login, local gateway not running, relay without vendor gateway, no thermostat at the local gateway and thermostats sent here by a stale DNS record (message `getHealth`, common.supportedMessages.health)
 * (patricknitsch) The objects tab of admin shows that the notifications use the Synology Chat state, also while the instance is stopped (message `getStateUsages`, common.supportedMessages.stateUsages and common.stateUsagesCollector)
-
-### 0.11.0 (2026-12-14)
-* (patricknitsch) Documentation: OWD5 URL, customer ID and device gateway (hostname, port) for each app / region (Schlüter, OJ Microline, SWATT, Microtemp, WG4 North America)
-* (patricknitsch) Thermostats going offline / online, lost or restored local connections, cloud connection loss and local control warnings are shown in the ioBroker notifications (bell in the admin, forwarded by notification-manager); can be switched off in the settings
-* (patricknitsch) Settings `apiKey` and `localUpstreamPin` renamed to `appKey` and `localUpstreamFingerprint` (values are public, not secrets); existing values are migrated automatically on the first start
-* (patricknitsch) Removed the "in testing" notes of local control from the settings, the log and the documentation
-* (patricknitsch) Cloud requests use the built-in `fetch` of Node.js instead of axios (one dependency less). Behind a proxy, set `NODE_USE_ENV_PROXY=1` in addition to `HTTPS_PROXY` (Node.js 22.21+ / 24+); the adapter warns if it is missing
 
 **Older changelog entries can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).**
 
