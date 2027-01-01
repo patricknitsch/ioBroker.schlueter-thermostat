@@ -202,7 +202,7 @@ whole week is sent. Active events of a day must be in ascending order. Accepted 
 shows the change is not confirmed yet.
 
 After sending, the thermostat connects again so that the adapter can check whether it kept the schedule. It is offline
-for up to about 90 s; the result is in the log. An unchanged schedule is not sent.
+for a few seconds, at most about 90 s; the result is in the log. An unchanged schedule is not sent.
 
 ---
 
@@ -328,7 +328,7 @@ its own DNS, it may say "cloud" although the redirect works for the thermostat.
 
 ### Good to know
 
-- **Runs locally:** schedule, manual, comfort, boost, eco, frost protection (not yet confirmed on a real thermostat), vacation, weekly schedule (WD5). Name and flashing always go via the
+- **Runs locally:** schedule, manual, comfort, boost, eco, frost protection, vacation, weekly schedule (WD5). Name and flashing always go via the
   cloud (refused in local-only mode).
 - **A local command** can take up to 40 s while the thermostat's Wi-Fi sleeps. If it fails, it is sent via the cloud automatically. Exception: the weekly schedule is local only.
 - **Energy in local-only mode** does not come from the cloud; it is estimated from heating time × load.

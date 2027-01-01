@@ -202,7 +202,7 @@ drücken. Gesendet wird die ganze Woche. Aktive Schaltpunkte eines Tages müssen
 OWD5 angenommen (Relay); ob die App die Änderung zeigt, ist noch nicht bestätigt.
 
 Nach dem Senden verbindet sich das Thermostat neu, damit der Adapter prüfen kann, ob es den Plan gespeichert hat. Es ist
-dabei bis zu etwa 90 s offline; das Ergebnis steht im Log. Ein unveränderter Plan wird nicht gesendet.
+dabei einige Sekunden offline, höchstens etwa 90 s; das Ergebnis steht im Log. Ein unveränderter Plan wird nicht gesendet.
 
 ---
 
@@ -329,7 +329,7 @@ eigenem DNS, kann dort „Cloud“ stehen, obwohl die Umleitung für das Thermos
 
 ### Gut zu wissen
 
-- **Lokal ausführbar:** Zeitplan, Manuell, Komfort, Boost, Eco, Frostschutz (noch nicht an einem echten Thermostat bestätigt), Urlaub, Wochenplan (WD5). Name und Blinken gehen immer über
+- **Lokal ausführbar:** Zeitplan, Manuell, Komfort, Boost, Eco, Frostschutz, Urlaub, Wochenplan (WD5). Name und Blinken gehen immer über
   die Cloud (im Modus „Nur lokal“ werden sie abgelehnt).
 - **Ein lokaler Befehl** kann bis zu 40 s dauern, wenn das WLAN des Thermostats schläft. Schlägt er fehl, geht er automatisch über die Cloud. Ausnahme: Der Wochenplan geht nur lokal.
 - **Energie im Modus „Nur lokal“** kommt nicht aus der Cloud, sondern wird aus Heizzeit × Heizlast geschätzt.
