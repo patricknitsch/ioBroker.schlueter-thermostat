@@ -172,7 +172,7 @@ Pro Thermostat: `groups.<Gruppe>.thermostats.<Thermostat>`
 | Bereich | Datenpunkte |
 | --- | --- |
 | Status | `online`, `unreachable` (Umkehrung von `online`), `heating`, `connection` (cloud / relay / local), `regulationMode`, `thermostatName`, `softwareVersion` |
-| Einstellungen (Cloud) | `sensorType` (1 Raum und Boden, 3 Boden, 4 Raum), `openWindow` (Fenster-Erkennung), `adaptiveMode` (adaptiver Modus) – nur Anzeige |
+| Einstellungen (Cloud) | `settings.sensorType` (1 Raum und Boden, 3 Boden, 4 Raum), `.openWindow` (Fenster-Erkennung), `.adaptiveMode` (adaptiver Modus) – nur Anzeige |
 | Temperaturen | `temperature.room`, `temperature.floor` |
 | Sollwerte | `setpoint.active`, `setpoint.manual`, `setpoint.comfort`, `setpoint.frostProtection` |
 | Endzeiten | `endTime.comfort`, `endTime.boost` (Ortszeit des Thermostats) |

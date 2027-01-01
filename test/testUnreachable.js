@@ -59,14 +59,15 @@ describe('unreachable state (indicator.maintenance.unreach)', () => {
 		const ends = { comfortEndLocal: null, boostEndLocal: null };
 		await ensureThermostatObjects(adapter, DEV, {}, 'Bad');
 		await writeThermostatStates(adapter, DEV, { Online: true }, ends);
-		for (const id of ['sensorType', 'openWindow', 'adaptiveMode']) {
+		assert.equal(objects[`${DEV}.settings`].type, 'channel');
+		for (const id of ['settings.sensorType', 'settings.openWindow', 'settings.adaptiveMode']) {
 			assert.equal(objects[`${DEV}.${id}`].common.write, false);
 			assert.ok(!(`${DEV}.${id}` in written), id);
 		}
 		await writeThermostatStates(adapter, DEV, { SensorAppl: 3, OpenWindow: false, AdaptiveMode: true }, ends);
-		assert.equal(written[`${DEV}.sensorType`], 3);
-		assert.equal(written[`${DEV}.openWindow`], false);
-		assert.equal(written[`${DEV}.adaptiveMode`], true);
+		assert.equal(written[`${DEV}.settings.sensorType`], 3);
+		assert.equal(written[`${DEV}.settings.openWindow`], false);
+		assert.equal(written[`${DEV}.settings.adaptiveMode`], true);
 	});
 
 	it('is not written by the cloud poll while the local gateway provides online', async () => {
