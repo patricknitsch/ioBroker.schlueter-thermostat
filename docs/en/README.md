@@ -171,8 +171,7 @@ Per thermostat: `groups.<group>.thermostats.<thermostat>`
 
 | Area | States |
 | --- | --- |
-| Status | `online`, `unreachable` (inverse of `online`), `heating`, `regulationMode` |
-| Information | `info.connection` (cloud / relay / local), `.thermostatName`, `.softwareVersion` |
+| Status | `online`, `unreachable` (inverse of `online`), `heating`, `connection` (cloud / relay / local), `regulationMode`, `thermostatName`, `softwareVersion` |
 | Settings (cloud) | `settings.sensorType` (1 room and floor, 3 floor, 4 room), `.openWindow` (open window detection), `.adaptiveMode` – read-only |
 | Temperatures | `temperature.room`, `temperature.floor` |
 | Setpoints | `setpoint.active`, `setpoint.manual`, `setpoint.comfort`, `setpoint.frostProtection` |

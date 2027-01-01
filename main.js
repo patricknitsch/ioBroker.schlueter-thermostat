@@ -38,13 +38,7 @@ const { OJClient } = require('./lib/oj-client');
 const { CloudPush, applyPushMessage } = require('./lib/cloud-push');
 const { safeId } = require('./lib/util');
 
-const {
-	ensureContainer,
-	ensureGroupObjects,
-	ensureThermostatObjects,
-	ensureApplyObjects,
-	removeMovedStates,
-} = require('./lib/objects');
+const { ensureContainer, ensureGroupObjects, ensureThermostatObjects, ensureApplyObjects } = require('./lib/objects');
 const { toThermostatLocalNoZFromAny } = require('./lib/time');
 const {
 	writeThermostatStates,
@@ -95,8 +89,6 @@ class SchlueterThermostat extends utils.Adapter {
 		this.thermostatGroup = {};
 		/** ThermostatId -> ThermostatName */
 		this.thermostatNameCache = {};
-		/** devices checked for states at their old place */
-		this.movedStatesChecked = new Set();
 		/** ThermostatId -> TimeZone seconds (e.g. 3600 / 7200) */
 		this.thermostatTimeZoneSec = {};
 
@@ -792,10 +784,6 @@ class SchlueterThermostat extends utils.Adapter {
 		// Ensure objects
 		await ensureThermostatObjects(this, devId, { groupId, thermostatId, serialNumber: serial }, thermostatName);
 		await ensureApplyObjects(this, devId);
-		if (!this.movedStatesChecked.has(devId)) {
-			this.movedStatesChecked.add(devId);
-			await removeMovedStates(this, devId);
-		}
 
 		// Track online status for fallback polling
 		// A thermostat connected to the local gateway counts as online, also when

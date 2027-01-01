@@ -22,7 +22,7 @@ describe('device manager details', () => {
 		/** @type {Record<string, any>} */
 		const states = {
 			[`${p}.online`]: true,
-			[`${p}.info.connection`]: 'relay',
+			[`${p}.connection`]: 'relay',
 			[`${p}.regulationMode`]: 2,
 			[`${p}.endTime.comfort`]: '2026-12-04T21:30:00',
 			[`${p}.setpoint.active`]: 24,
@@ -194,7 +194,7 @@ describe('device manager details', () => {
 		});
 
 		it('renames the thermostat, not to an empty or the same name', async () => {
-			const { dm, writes } = setup({ ...online, [`${p}.info.thermostatName`]: 'Bad' });
+			const { dm, writes } = setup({ ...online, [`${p}.thermostatName`]: 'Bad' });
 			await run(dm, 'rename', { form: { value: '  ' } });
 			await run(dm, 'rename', { form: { value: 'Bad' } });
 			await run(dm, 'rename', { form: { value: 'Küche ' } });
@@ -229,11 +229,11 @@ describe('device manager details', () => {
 			const { dm, writes } = setup(online);
 			await run(dm, 'manual', {});
 			assert.deepEqual(writes, []);
-			const offline = setup({ [`${p}.online`]: false, [`${p}.info.connection`]: 'cloud' });
+			const offline = setup({ [`${p}.online`]: false, [`${p}.connection`]: 'cloud' });
 			const shown = await run(offline.dm, 'boost', { form: { durationMinutes: 30 } });
 			assert.equal(shown[0][0], 'message');
 			assert.deepEqual(offline.writes, []);
-			const local = setup({ [`${p}.online`]: false, [`${p}.info.connection`]: 'local' });
+			const local = setup({ [`${p}.online`]: false, [`${p}.connection`]: 'local' });
 			await run(local.dm, 'eco', { confirm: true });
 			assert.deepEqual(local.writes, [[`${p}.apply.eco.apply`, true, false]]);
 		});

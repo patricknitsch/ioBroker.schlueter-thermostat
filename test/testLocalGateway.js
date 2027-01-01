@@ -711,7 +711,7 @@ describe('local manager: main states', () => {
 		assert.equal(written[`${dev}.regulationMode`], 3);
 		assert.equal(written[`${dev}.setpoint.manual`], 23);
 		assert.equal(written[`${dev}.endTime.boost`], undefined);
-		assert.equal(written[`${dev}.info.connection`], 'local');
+		assert.equal(written[`${dev}.connection`], 'local');
 		assert.ok(!Object.keys(written).some(id => id.includes('.local.')));
 
 		// Schedule, name, firmware and frost protection land in the same states as the cloud values.
@@ -726,8 +726,8 @@ describe('local manager: main states', () => {
 		assert.equal(written[`${dev}.schedule.day1.event0.temperature`], 23);
 		assert.equal(written[`${dev}.schedule.day1.event0.active`], true);
 		assert.equal(written[`${dev}.schedule.day1.event0.type`], 0);
-		assert.equal(written[`${dev}.info.thermostatName`], 'Bad');
-		assert.equal(written[`${dev}.info.softwareVersion`], '1013W220');
+		assert.equal(written[`${dev}.thermostatName`], 'Bad');
+		assert.equal(written[`${dev}.softwareVersion`], '1013W220');
 		assert.equal(written[`${dev}.setpoint.frostProtection`], 5);
 
 		const skip = m.localStateIds('1021410');
@@ -743,13 +743,13 @@ describe('local manager: main states', () => {
 		}
 		assert.ok(!skip.has('setpoint.comfort'));
 		assert.ok(skip.has('schedule'));
-		assert.ok(skip.has('info.thermostatName'));
+		assert.ok(skip.has('thermostatName'));
 
 		// After a disconnect the cloud values are written again.
 		gw.connected = [];
 		await m._onState('1021410', { online: false, relayed: false });
 		assert.deepEqual([...m.localStateIds('1021410')], ['online']);
-		assert.equal(written[`${dev}.info.connection`], 'cloud');
+		assert.equal(written[`${dev}.connection`], 'cloud');
 		await m.stop(); // clears the timer of the lost connection, which would keep mocha running
 	});
 });
@@ -1525,10 +1525,7 @@ describe('local manager: cloud-only users', () => {
 			safeSetState: () => {},
 		});
 		await m._syncConnection('1021410', 'groups.1.thermostats.2', 'test');
-		assert.deepEqual(created, [
-			'groups.1.thermostats.2.info',
-			'groups.1.thermostats.2.info.connection',
-		]);
+		assert.deepEqual(created, ['groups.1.thermostats.2.connection']);
 	});
 });
 
