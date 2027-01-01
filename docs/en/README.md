@@ -97,6 +97,7 @@ in the tooltip); after a mode change the card reloads as soon as the thermostat 
 | <img src="../images/rocket.svg" width="20"> | **Boost**: full heating (35 °C) for a duration → *Start* |
 | <img src="../images/schedule.svg" width="20"> | **Schedule mode**: follow the weekly schedule, after a question |
 | <img src="../images/eco.svg" width="20"> | **Eco**: eco mode (20 °C), after a question |
+| <img src="../images/frost.svg" width="20"> | **Frost protection** (5 °C), after a question; stays on until you choose another mode |
 | <img src="../images/flight.svg" width="20"> | **Vacation**: active, begin and end (YYYY-MM-DD) → *Apply*; the temperature is the thermostat's |
 | <img src="../images/calendar.svg" width="20"> | **Weekly schedule**: page of its own with a tab per day and the six events (time, temperature, active). "OK" sends the changes to the thermostat at once and reports whether it received them; the check whether it kept them follows in the log. Only with local control (WD5) |
 | <img src="../images/edit.svg" width="20"> | **Rename** |
@@ -188,7 +189,7 @@ Per thermostat: `groups.<group>.thermostats.<thermostat>`
 | Comfort | 2 | `apply.comfort` | adjustable, with duration |
 | Manual | 3 | `apply.manual` | adjustable |
 | Vacation | 4 | `apply.vacation` | 5 °C (fixed in the device) |
-| Frost protection | 6 | – (on the device) | 5 °C |
+| Frost protection | 6 | `apply.frostProtection` | 5 °C |
 | Boost | 8 | `apply.boost` | 35 °C, with duration |
 | Eco | 9 | `apply.eco` | 20 °C |
 | Name | – | `apply.name` | – |
@@ -201,7 +202,7 @@ whole week is sent. Active events of a day must be in ascending order. Accepted 
 shows the change is not confirmed yet.
 
 After sending, the thermostat connects again so that the adapter can check whether it kept the schedule. It is offline
-for up to about 90 s; the result is in the log. An unchanged schedule is not sent.
+for a few seconds, at most about 90 s; the result is in the log. An unchanged schedule is not sent.
 
 ---
 
@@ -327,7 +328,7 @@ its own DNS, it may say "cloud" although the redirect works for the thermostat.
 
 ### Good to know
 
-- **Runs locally:** schedule, manual, comfort, boost, eco, vacation, weekly schedule (WD5). Name and flashing always go via the
+- **Runs locally:** schedule, manual, comfort, boost, eco, frost protection, vacation, weekly schedule (WD5). Name and flashing always go via the
   cloud (refused in local-only mode).
 - **A local command** can take up to 40 s while the thermostat's Wi-Fi sleeps. If it fails, it is sent via the cloud automatically. Exception: the weekly schedule is local only.
 - **Energy in local-only mode** does not come from the cloud; it is estimated from heating time × load.

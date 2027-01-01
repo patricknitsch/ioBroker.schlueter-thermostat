@@ -152,7 +152,7 @@ describe('http-client', () => {
 		assert.equal(client.sessionId, 's2');
 	});
 
-	it('lets a thermostat flash through its apply button', async () => {
+	it('sends flash and frost protection through their apply buttons', async () => {
 		/** @type {any[]} */
 		const sent = [];
 		let errorCode = 0;
@@ -171,6 +171,12 @@ describe('http-client', () => {
 		await apply({ modeFolder: 'flash', serial: '1021410' });
 		assert.match(sent[0][0], /\/api\/Thermostat\/FlashThermostat\?sessionid=s1$/);
 		assert.deepEqual(sent[0][1], { APIKEY: 'k', CustomerId: 1, ThermostatID: '1021410', SecondFlash: 10 });
+		await apply({ modeFolder: 'frostProtection', serial: '1021410', baseName: 'Bad' });
+		assert.deepEqual(sent[1][1].SetThermostat, {
+			SerialNumber: '1021410',
+			ThermostatName: 'Bad',
+			RegulationMode: 6,
+		});
 		errorCode = 1;
 		await assert.rejects(apply({ modeFolder: 'flash', serial: '1021410' }), /FlashThermostat failed/);
 	});

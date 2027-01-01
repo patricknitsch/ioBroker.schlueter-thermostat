@@ -79,7 +79,7 @@ describe('device manager details', () => {
 					writes.push([id, st.val, st.ack]);
 					// as the thermostat: the mode of an apply button is reported back
 					const m = id.match(/\.apply\.(\w+)\.apply$/);
-					const mode = m && { schedule: 1, comfort: 2, manual: 3, boost: 8, eco: 9 }[m[1]];
+					const mode = m && { schedule: 1, comfort: 2, manual: 3, frostProtection: 6, boost: 8, eco: 9 }[m[1]];
 					if (mode) {
 						states[`${p}.regulationMode`] = mode;
 					}
@@ -109,7 +109,7 @@ describe('device manager details', () => {
 			const result = await action.handler('101254/258188', context);
 			// a mode change reloads the cards, for the colour of the active mode
 			const changed = shown.some(([kind]) => kind !== 'message') && (answers.confirm || answers.form);
-			const modes = ['manual', 'comfort', 'boost', 'followSchedule', 'eco'];
+			const modes = ['manual', 'comfort', 'boost', 'followSchedule', 'eco', 'frostProtection'];
 			assert.deepEqual(result, { refresh: changed && modes.includes(id) ? 'devices' : 'none' }, id);
 			return shown;
 		};
@@ -120,7 +120,7 @@ describe('device manager details', () => {
 			const actions = dm.functions.list();
 			assert.deepEqual(
 				actions.map(a => a.id),
-				['manual', 'comfort', 'boost', 'followSchedule', 'eco', 'vacation', 'schedule', 'rename', 'flash'],
+				['manual', 'comfort', 'boost', 'followSchedule', 'eco', 'frostProtection', 'vacation', 'schedule', 'rename', 'flash'],
 			);
 			for (const a of actions) {
 				assert.match(a.icon, /^data:image\/svg\+xml;base64,/);
@@ -139,6 +139,7 @@ describe('device manager details', () => {
 				assert.match(svg(a), /#2196f3/, a.id);
 			}
 			assert.match(svg(dm.functions.list({ mode: 9 }).find(a => a.id === 'eco')), /#4caf50/);
+			assert.match(svg(dm.functions.list({ mode: 6 }).find(a => a.id === 'frostProtection')), /#4caf50/);
 		});
 
 		it('stores the values with ack, then presses apply without ack', async () => {
@@ -166,15 +167,18 @@ describe('device manager details', () => {
 			]);
 		});
 
-		it('switches to schedule or eco only after a confirmation', async () => {
+		it('switches to schedule, eco or frost protection only after a confirmation', async () => {
 			const { dm, writes } = setup(online);
 			await run(dm, 'eco', { confirm: false });
+			await run(dm, 'frostProtection', { confirm: false });
 			assert.deepEqual(writes, []);
 			await run(dm, 'followSchedule', { confirm: true });
 			await run(dm, 'eco', { confirm: true });
+			await run(dm, 'frostProtection', { confirm: true });
 			assert.deepEqual(writes, [
 				[`${p}.apply.schedule.apply`, true, false],
 				[`${p}.apply.eco.apply`, true, false],
+				[`${p}.apply.frostProtection.apply`, true, false],
 			]);
 		});
 
