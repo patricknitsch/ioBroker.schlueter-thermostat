@@ -219,14 +219,15 @@ label { display: flex; flex-direction: column; gap: 2px; font-size: .75em; color
 label.check { flex-direction: row; align-items: center; gap: 4px; font-size: .85em; color: var(--iob-text); white-space: nowrap; }
 .field { display: flex; align-items: center; gap: 4px; }
 .field span { font-size: 1.1em; }
-input:not([type=checkbox]) {
+input:not([type=checkbox]), select {
 	width: 100%; min-width: 0; padding: 5px 6px; font: inherit; font-size: 1.15em;
 	color: var(--iob-text); background: transparent;
 	border: 1px solid var(--iob-divider); border-radius: var(--iob-border-radius);
 }
 input[type=checkbox] { margin: 0; width: 18px; height: 18px; accent-color: var(--iob-primary); }
-input.changed { border-color: var(--iob-warning); }
-input:disabled { opacity: .6; }
+select option { color: var(--iob-text); background: var(--iob-paper); }
+.changed { border-color: var(--iob-warning); }
+:is(input, select):disabled { opacity: .6; }
 .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .day {
 	padding: 5px 0; border: 1px solid var(--iob-divider); border-radius: var(--iob-border-radius);
@@ -245,9 +246,34 @@ input:disabled { opacity: .6; }
 `;
 
 /**
- * @typedef {{type: 'number' | 'checkbox' | 'text' | 'date', name: string, label?: {en: string, de: string}, value: unknown, unit?: string, min?: number, max?: number, step?: number}} DialogField
+ * @typedef {{type: 'number' | 'temperature' | 'checkbox' | 'text' | 'date', name: string, label?: {en: string, de: string}, value: unknown, unit?: string, min?: number, max?: number, step?: number}} DialogField
  * @typedef {{bar?: {en: string, de: string}, text?: {en: string, de: string}, cols?: number, fields?: DialogField[]}} DialogPart
  */
+
+/**
+ * Options of a temperature field. A list instead of a number field: the iOS app reloaded the page as soon as a
+ * number field took the focus (reported by a user), and the list needs no keyboard.
+ *
+ * @param {string} lang language of the numbers
+ * @param {unknown} value current temperature, offered too if it is not on the step
+ * @param {number} [min] minimum
+ * @param {number} [max] maximum
+ * @returns {string} HTML
+ */
+function temperatureOptions(lang, value, min = 5, max = 35) {
+	const current = num(value);
+	const temperatures = Array.from({ length: (max - min) * 2 + 1 }, (_, i) => min + i / 2);
+	if (current !== null && !temperatures.includes(current)) {
+		temperatures.push(current);
+		temperatures.sort((a, b) => a - b);
+	}
+	return `${current === null ? '<option value="" selected></option>' : ''}${temperatures
+		.map(
+			t =>
+				`<option value="${t}"${t === current ? ' selected' : ''}>${t.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</option>`,
+		)
+		.join('')}`;
+}
 
 /**
  * @param {unknown} value number of the dialog
@@ -774,10 +800,10 @@ class ThermostatCard extends IobWebComponent {
 			e.preventDefault();
 			/** @type {Record<string, string | number | boolean>} */
 			const values = {};
-			for (const input of /** @type {NodeListOf<HTMLInputElement>} */ (form.querySelectorAll('input'))) {
+			for (const input of /** @type {NodeListOf<HTMLInputElement>} */ (form.querySelectorAll('input, select'))) {
 				if (input.type === 'checkbox') {
 					values[input.name] = input.checked;
-				} else if (input.type === 'number') {
+				} else if (input.type === 'number' || input.type === 'select-one') {
 					if (num(input.value) !== null) {
 						values[input.name] = Number(input.value);
 					}
@@ -804,7 +830,11 @@ class ThermostatCard extends IobWebComponent {
 			return `<label class="check"><input type="checkbox" name="${name}" ${f.value === true ? 'checked' : ''}>${esc(this.text(f.label))}</label>`;
 		}
 		const limits = f.type === 'number' ? ` min="${f.min ?? ''}" max="${f.max ?? ''}" step="${f.step ?? 1}"` : '';
-		return `<label>${esc(this.text(f.label))}<span class="field"><input type="${f.type}" name="${name}" value="${esc(f.value ?? '')}"${limits}>${f.unit ? `<span>${esc(f.unit)}</span>` : ''}</span></label>`;
+		const input =
+			f.type === 'temperature'
+				? `<select name="${name}">${temperatureOptions(this.systemLang, f.value, f.min, f.max)}</select>`
+				: `<input type="${f.type}" name="${name}" value="${esc(f.value ?? '')}"${limits}>`;
+		return `<label>${esc(this.text(f.label))}<span class="field">${input}${f.unit ? `<span>${esc(f.unit)}</span>` : ''}</span></label>`;
 	}
 
 	/**
@@ -823,7 +853,7 @@ class ThermostatCard extends IobWebComponent {
 	 * @param {string} action data-action of the icon
 	 */
 	async #onAction(action) {
-		const temp = { type: /** @type {const} */ ('number'), min: 5, max: 35, step: 0.5, unit: '°C' };
+		const temp = { type: /** @type {const} */ ('temperature'), min: 5, max: 35, unit: '°C' };
 		const minutes = { type: /** @type {const} */ ('number'), min: 1, max: 1440, step: 1, unit: 'min' };
 		switch (action) {
 			case 'manual': {
@@ -1023,7 +1053,7 @@ class ThermostatCard extends IobWebComponent {
 					: `<div class="events"><span class="h">${esc(this.text(T.time))}</span><span class="h">${esc(this.text(T.temperature))}</span><span class="h">${esc(this.text(T.active))}</span>${EVENTS.map(
 							e => `
 						<input type="time"${changed(e, 'time')} data-k="${day}.${e}.time" value="${esc(value(day, e, 'time') ?? '')}" ${dis}>
-						<input type="number"${changed(e, 'temperature')} data-k="${day}.${e}.temperature" min="5" max="35" step="0.5" value="${num(value(day, e, 'temperature')) ?? ''}" ${dis}>
+						<select${changed(e, 'temperature')} data-k="${day}.${e}.temperature" ${dis}>${temperatureOptions(this.systemLang, value(day, e, 'temperature'))}</select>
 						<input type="checkbox"${changed(e, 'active')} data-k="${day}.${e}.active" ${value(day, e, 'active') === true ? 'checked' : ''} ${dis}>`,
 						).join('')}</div>`;
 			root.innerHTML = `<style>${DIALOG_STYLE}</style>

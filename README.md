@@ -135,6 +135,7 @@ flowchart TB
 * (patricknitsch) Live updates from the cloud (WD5, new option in the tab Main, on by default): changes made in the app show up within seconds, polling continues as before
 * (patricknitsch) Local control: a short interruption of the local connection no longer leads to a "Thermostat offline" warning, and a longer one leads to one message instead of two
 * (patricknitsch) Local control: after sending the weekly schedule the adapter checks whether the thermostat kept it. For this the thermostat connects again and is offline for up to about 90 s; the result is in the log. An unchanged schedule is no longer sent
+* (patricknitsch) Dashboard tile: temperatures in the dialogs are chosen from a list instead of typed, because the iOS app reloaded the page when the field was tapped
 
 ### 0.13.1 (2026-12-31)
 * (patricknitsch) **Changed look:** the dashboard tile looks like the tiles of devices: symbol on a round plate, big value, name and status, tinted while the device is on. It arranges itself for 1×1, 2×½, 2×1, 1×2 and 2×2 instead of being squeezed, and can take the height of its content where the host offers it

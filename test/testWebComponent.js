@@ -134,7 +134,7 @@ describe('web component: element', function () {
 						return;
 					}
 					for (const [name, value] of Object.entries(values)) {
-						for (const input of root.querySelectorAll(`input[name="${name}"]`)) {
+						for (const input of root.querySelectorAll(`[name="${name}"]`)) {
 							if (input.type === 'checkbox') {
 								input.checked = value === true;
 							} else {
@@ -278,11 +278,17 @@ describe('web component: element', function () {
 		const socket = mockSocket(sample);
 		const el = await mount(socket);
 		const requests = [];
-		el.dialogs = answer({ setpoint: 25.3, durationMinutes: 90 }, requests);
+		el.dialogs = answer({ setpoint: 25.5, durationMinutes: 90 }, requests);
 		await press(el, 'comfort');
 		assert.equal(requests[0].title.de, 'Komfort');
 		// the dialog starts with the current comfort setpoint
-		assert.equal(requests[0].element.shadowRoot.querySelector('input[name="setpoint"]').defaultValue, '24');
+		const options = [...requests[0].element.shadowRoot.querySelectorAll('select[name="setpoint"] option')];
+		assert.deepEqual(
+			options.filter(o => o.hasAttribute('selected')).map(o => o.getAttribute('value')),
+			['24'],
+		);
+		assert.equal(options[0].getAttribute('value'), '12');
+		assert.equal(options.at(-1).getAttribute('value'), '35');
 		assert.deepEqual(socket.writes, [
 			['apply.comfort.setpoint', 25.5],
 			['apply.comfort.durationMinutes', 90],
@@ -294,7 +300,7 @@ describe('web component: element', function () {
 	it('holds a manual setpoint and starts a boost', async () => {
 		const socket = mockSocket(sample);
 		const el = await mount(socket);
-		el.dialogs = answer({ setpoint: 40 });
+		el.dialogs = answer({ setpoint: 35 });
 		await press(el, 'manual');
 		el.dialogs = answer({ durationMinutes: 30 });
 		await press(el, 'boost');
@@ -446,7 +452,9 @@ describe('web component: element', function () {
 		assert.equal(root.querySelectorAll('.day').length, 7);
 		// Wednesday, event 1
 		root.querySelector('[data-day="3"]').click();
-		const input = root.querySelector('input[data-k="3.1.temperature"]');
+		const input = root.querySelector('select[data-k="3.1.temperature"]');
+		// no number field: focusing one made the iOS app reload the page
+		assert.equal(root.querySelector('input[type="number"]'), null);
 		input.value = '23.5';
 		input.dispatchEvent(new globalThis.window.Event('input', { bubbles: true }));
 		assert.ok(root.querySelector('[data-day="3"]').classList.contains('dirty') === false);

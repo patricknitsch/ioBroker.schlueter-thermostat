@@ -133,7 +133,7 @@ Hosts such as vis-2, devices or admin offer it in their palette; it looks like t
 |---|---|
 | Header | symbol, name, mode and setpoint; connection, heating, vacation as icons; tinted while heating, red when offline; numbers of thermostat and group and the serial number in the tooltip of the name |
 | Values | room as the big value with a trend arrow and the min/max of today; setpoint, floor, energy, mode |
-| Functions | the same icons and dialogs as in the Device Manager (see [Functions](#functions)), without "Flash the display"; the active mode is highlighted. The **weekly schedule** shows a button per day and the six events; "Send" sends the changes (local control, WD5; otherwise read-only) |
+| Functions | the same icons and dialogs as in the Device Manager (see [Functions](#functions)), without "Flash the display"; the active mode is highlighted. Temperatures are chosen from a list. The **weekly schedule** shows a button per day and the six events; "Send" sends the changes (local control, WD5; otherwise read-only) |
 | Details | also a dial for the setpoint: − / +, then **Hold manually** |
 
 | Size | Layout |
