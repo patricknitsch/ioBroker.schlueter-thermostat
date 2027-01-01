@@ -133,7 +133,7 @@ Hosts wie vis-2, devices oder admin bieten sie in ihrer Palette an; sie sieht au
 |---|---|
 | Kopf | Symbol, Name, Modus und Sollwert; Verbindung, Heizen, Urlaub als Symbole; getönt, solange geheizt wird, rot, wenn offline; Nummern von Thermostat und Gruppe und die Seriennummer im Tooltip des Namens |
 | Werte | Raum groß mit Trendpfeil und Min/Max von heute; Sollwert, Boden, Energie, Modus |
-| Funktionen | dieselben Symbole und Dialoge wie im Device Manager (siehe [Funktionen](#funktionen)), ohne „Display blinken lassen“; der aktive Modus ist hervorgehoben. Der **Wochenplan** zeigt einen Knopf je Tag und die sechs Schaltpunkte; „Senden“ schickt die Änderungen (lokale Steuerung, WD5; sonst nur Anzeige) |
+| Funktionen | dieselben Symbole und Dialoge wie im Device Manager (siehe [Funktionen](#funktionen)), ohne „Display blinken lassen“; der aktive Modus ist hervorgehoben. Temperaturen wählst du aus einer Liste. Der **Wochenplan** zeigt einen Knopf je Tag und die sechs Schaltpunkte; „Senden“ schickt die Änderungen (lokale Steuerung, WD5; sonst nur Anzeige) |
 | Details | dazu ein Regler für den Sollwert: − / +, dann **Manuell halten** |
 
 | Größe | Aufteilung |
