@@ -10,7 +10,7 @@ describe('device manager indicators', () => {
 		const list = thermostatIndicators(BASE, { local: true });
 		const byId = Object.fromEntries(list.map(i => [i.id, i]));
 		const stateOf = id => /** @type {any} */ (byId[id].value).stateId;
-		assert.equal(stateOf('connection'), `${BASE}.connection`);
+		assert.equal(stateOf('connection'), `${BASE}.info.connection`);
 		assert.equal(stateOf('heating'), `${BASE}.heating`);
 		assert.equal(stateOf('roomTemperature'), `${BASE}.temperature.room`);
 		assert.equal(stateOf('floorTemperature'), `${BASE}.temperature.floor`);

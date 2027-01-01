@@ -125,6 +125,7 @@ flowchart TB
 	### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+* (patricknitsch) **Breaking:** the states `connection`, `softwareVersion` and `thermostatName` of a thermostat moved to `info.connection`, `info.softwareVersion` and `info.thermostatName`. The old ones are deleted at the first start – adjust aliases, scripts and visualisations that use them
 * (patricknitsch) New function frost protection (5 °C): `apply.frostProtection.apply` and an icon in the Device Manager and on the dashboard tile; before, it could only be set on the thermostat
 * (patricknitsch) New read-only states from the cloud: `settings.sensorType`, `settings.openWindow` and `settings.adaptiveMode`
 * (patricknitsch) New function "Flash the display" (`apply.flash.apply` and an icon in the Device Manager) to find a thermostat, via the cloud

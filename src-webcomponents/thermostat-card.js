@@ -28,8 +28,8 @@ const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const STATES = [
 	'online',
 	'heating',
-	'thermostatName',
-	'connection',
+	'info.thermostatName',
+	'info.connection',
 	'temperature.room',
 	'temperature.floor',
 	'setpoint.active',
@@ -43,8 +43,8 @@ const STATES = [
 const SAMPLE = {
 	online: true,
 	heating: true,
-	thermostatName: 'Bathroom',
-	connection: 'relay',
+	'info.thermostatName': 'Bathroom',
+	'info.connection': 'relay',
 	'temperature.room': 21.4,
 	'temperature.floor': 24.6,
 	'setpoint.active': 23,
@@ -165,10 +165,10 @@ const ACTIONS = [
  * @type {{state: string, label: {en: string, de: string}, kind: 'temp' | 'bool' | 'text' | 'time' | 'day' | 'kwh' | 'watt' | 'mode' | 'connection', sub?: boolean, when?: (v: Record<string, unknown>) => boolean}[]}
  */
 const INFO_ROWS = [
-	{ state: 'thermostatName', label: T.name, kind: 'text' },
+	{ state: 'info.thermostatName', label: T.name, kind: 'text' },
 	{ state: 'online', label: T.online, kind: 'bool' },
-	{ state: 'connection', label: T.connection, kind: 'connection' },
-	{ state: 'softwareVersion', label: T.software, kind: 'text' },
+	{ state: 'info.connection', label: T.connection, kind: 'connection' },
+	{ state: 'info.softwareVersion', label: T.software, kind: 'text' },
 	{ state: 'regulationMode', label: T.regulationMode, kind: 'mode' },
 	{ state: 'endTime.comfort', label: T.comfortEnd, kind: 'time', sub: true, when: v => num(v.regulationMode) === 2 },
 	{ state: 'endTime.boost', label: T.boostEnd, kind: 'time', sub: true, when: v => num(v.regulationMode) === 8 },
@@ -449,13 +449,13 @@ class ThermostatCard extends IobWebComponent {
 		if (this.editMode || !this.socket || !this.#base) {
 			return false;
 		}
-		const connection = this.#val('connection');
+		const connection = this.#val('info.connection');
 		return this.#val('online') !== false || connection === 'relay' || connection === 'local';
 	}
 
 	/** @returns {number | null} energy of today: the local estimate in local-only mode, else the cloud value */
 	#energy() {
-		const connection = String(this.#val('connection') || 'cloud');
+		const connection = String(this.#val('info.connection') || 'cloud');
 		return num(
 			connection === 'local' && num(this.#val('energy.estimatedToday')) !== null
 				? this.#val('energy.estimatedToday')
@@ -514,7 +514,7 @@ class ThermostatCard extends IobWebComponent {
 	/** @returns {string} name of the thermostat */
 	#name() {
 		const deviceName = this.text(/** @type {any} */ (this.objects[this.#base]?.common?.name));
-		return String(this.#val('thermostatName') || deviceName || this.text(T.thermostat));
+		return String(this.#val('info.thermostatName') || deviceName || this.text(T.thermostat));
 	}
 
 	/** @returns {{thermostatId: string, groupId: string, serial: string}} numbers of the thermostat and its group */
@@ -553,7 +553,7 @@ class ThermostatCard extends IobWebComponent {
 	 * @returns {string} HTML
 	 */
 	#statusIcons(online) {
-		const connection = String(this.#val('connection') || 'cloud');
+		const connection = String(this.#val('info.connection') || 'cloud');
 		const connIcon = connection === 'local' ? 'home' : connection === 'relay' ? 'relay' : 'cloud';
 		const connText = this.text(T[/** @type {'cloud'} */ (connection)] || T.cloud);
 		const heating = this.#val('heating') === true;
@@ -964,8 +964,8 @@ class ThermostatCard extends IobWebComponent {
 				return this.#apply(action, values);
 			}
 			case 'name': {
-				const v = await this.#read(['apply.name.value', 'thermostatName']);
-				const current = String(v['apply.name.value'] || v.thermostatName || '');
+				const v = await this.#read(['apply.name.value', 'info.thermostatName']);
+				const current = String(v['apply.name.value'] || v['info.thermostatName'] || '');
 				const result = await this.#dialog(
 					T.rename,
 					[{ bar: T.nameOf, fields: [{ type: 'text', name: 'value', label: T.name, value: current }] }],

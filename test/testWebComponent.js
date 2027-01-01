@@ -179,8 +179,8 @@ describe('web component: element', function () {
 	const sample = {
 		online: true,
 		heating: true,
-		thermostatName: 'Bad',
-		connection: 'relay',
+		'info.thermostatName': 'Bad',
+		'info.connection': 'relay',
 		'temperature.room': 21.44,
 		'temperature.floor': 24.6,
 		'setpoint.active': 23,
@@ -346,7 +346,7 @@ describe('web component: element', function () {
 	});
 
 	it('disables the functions of a thermostat that is offline in the cloud', async () => {
-		const socket = mockSocket({ ...sample, online: false, connection: 'cloud' });
+		const socket = mockSocket({ ...sample, online: false, 'info.connection': 'cloud' });
 		const el = await mount(socket);
 		const root = el.shadowRoot;
 		assert.ok(root.querySelector('.card').classList.contains('offline'));
@@ -490,7 +490,7 @@ describe('web component: element', function () {
 				delete values[k];
 			}
 		}
-		const socket = mockSocket({ ...sample, connection: 'cloud', ...values });
+		const socket = mockSocket({ ...sample, 'info.connection': 'cloud', ...values });
 		const el = await mount(socket);
 		/** @type {any} */
 		let request;

@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { writeThermostatStates } = require('../lib/writers');
-const { ensureThermostatObjects } = require('../lib/objects');
+const { ensureThermostatObjects, removeMovedStates } = require('../lib/objects');
 const { LocalManager } = require('../lib/local-manager');
 
 const DEV = 'groups.1.thermostats.2';
@@ -68,6 +68,28 @@ describe('unreachable state (indicator.maintenance.unreach)', () => {
 		assert.equal(written[`${DEV}.settings.sensorType`], 3);
 		assert.equal(written[`${DEV}.settings.openWindow`], false);
 		assert.equal(written[`${DEV}.settings.adaptiveMode`], true);
+	});
+
+	it('deletes states that moved into a channel, and nothing else', async () => {
+		const { adapter, objects } = makeAdapter();
+		/** @type {string[]} */
+		const logs = [];
+		await ensureThermostatObjects(adapter, DEV, {}, 'Bad');
+		const expected = Object.keys(objects).sort();
+		for (const id of ['connection', 'softwareVersion', 'thermostatName', 'sensorType']) {
+			objects[`${DEV}.${id}`] = { type: 'state', common: {} };
+		}
+		const host = {
+			...adapter,
+			log: { ...adapter.log, info: text => logs.push(text) },
+			safeDelObject: async id => delete objects[id],
+		};
+		await removeMovedStates(host, DEV);
+		assert.deepEqual(Object.keys(objects).sort(), expected);
+		assert.equal(logs.length, 1);
+		assert.match(logs[0], /thermostatName → info\.thermostatName/);
+		await removeMovedStates(host, DEV);
+		assert.equal(logs.length, 1, 'only when something was deleted');
 	});
 
 	it('is not written by the cloud poll while the local gateway provides online', async () => {
