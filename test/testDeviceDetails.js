@@ -207,11 +207,15 @@ describe('device manager details', () => {
 		it('shows the settings the cloud reports in the details', () => {
 			const { dm } = setup({});
 			const schema = v => dm._detailsSchema('258188', '1021410', v).items;
-			const items = schema({ sensorType: 3, openWindow: false, adaptiveMode: true });
+			const items = schema({
+				'settings.sensorType': 3,
+				'settings.openWindow': false,
+				'settings.adaptiveMode': true,
+			});
 			assert.deepEqual(items.sensorType.data, { en: 'Floor', de: 'Boden' });
 			assert.equal(items.openWindow.data, '✗');
 			assert.equal(items.adaptiveMode.data, '✓');
-			assert.equal(schema({ sensorType: 7 }).sensorType.data, '7');
+			assert.equal(schema({ 'settings.sensorType': 7 }).sensorType.data, '7');
 			assert.equal(schema({}).sensorType, undefined);
 		});
 
